@@ -556,6 +556,9 @@ type MenuItem struct {
 	Disabled Disabled `json:"disabled,omitzero"`
 	// Danger draws a destructive action in red.
 	Danger bool `json:"danger,omitzero"`
+	// Hidden leaves the row out of the menu. In Actions.Menu,
+	// MenuItem{ID: "copy", Hidden: true} leaves out Tern's Copy.
+	Hidden bool `json:"hidden,omitzero"`
 	// Items are a submenu; the row itself sends nothing.
 	Items []MenuEntry `json:"items,omitzero"`
 }

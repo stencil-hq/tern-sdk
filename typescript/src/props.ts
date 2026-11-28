@@ -403,6 +403,8 @@ export interface MenuItem {
    readonly disabled?: boolean | string;
    /** A destructive action, drawn in the error color. */
    readonly danger?: boolean;
+   /** Left out of the menu; `{ id: 'copy', hidden: true }` in `actions.menu` leaves out Tern's Copy. */
+   readonly hidden?: boolean;
    /** A submenu, opening beside the row; the row itself sends nothing. */
    readonly items?: readonly MenuEntry[];
 }
@@ -418,7 +420,11 @@ export interface Actions {
    readonly menu?: readonly MenuEntry[];
    /** What a long press on a touch screen offers (same entries as `menu`); a phone's hold menu lists them, the desktop ignores them. */
    readonly hold?: readonly MenuEntry[];
-   /** Runs on every press starting outside the node (and outside the dock's composer). */
+   /**
+    * Runs on every press starting outside the node (and outside the dock's composer).
+    * While a modal overlay shows, only its own nodes get it: a press on its
+    * backdrop runs the overlay's.
+    */
    readonly outside?: string;
 }
 

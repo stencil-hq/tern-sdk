@@ -1395,6 +1395,10 @@ pub struct MenuItem {
 	/// A destructive action, drawn in `--bad`.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub danger:   Option<bool>,
+	/// Left out of the menu; a hidden `copy` in `actions.menu` leaves out
+	/// Tern's Copy.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub hidden:   Option<bool>,
 	/// A submenu (the row itself sends nothing).
 	#[serde(skip_serializing_if = "Vec::is_empty")]
 	pub items:    Vec<MenuEntry>,
@@ -1445,6 +1449,13 @@ impl MenuItem {
 	/// Draws it as destructive.
 	pub const fn danger(mut self, danger: bool) -> Self {
 		self.danger = Some(danger);
+		self
+	}
+
+	/// Leaves it out of the menu (`MenuItem::new("copy", "").hidden(true)`
+	/// in `actions.menu` leaves out Tern's Copy).
+	pub const fn hidden(mut self, hidden: bool) -> Self {
+		self.hidden = Some(hidden);
 		self
 	}
 

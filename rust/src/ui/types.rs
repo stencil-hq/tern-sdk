@@ -1803,7 +1803,9 @@ impl Actions {
 		self
 	}
 
-	/// Sets the action a press outside the node runs.
+	/// Sets the action a press outside the node runs. While a modal overlay
+	/// shows, only its own nodes get it: a press on its backdrop runs the
+	/// overlay's.
 	pub fn outside(mut self, act: impl Into<String>) -> Self {
 		self.outside = Some(act.into());
 		self

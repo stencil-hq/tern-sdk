@@ -254,7 +254,10 @@ class Actions(TypedDict, total=False):
     hold: Sequence[MenuEntry]
     """Long-press entries (same shapes as `menu`): a phone's hold menu lists them; the desktop ignores them."""
     outside: str
-    """Runs on every press starting outside the node (and outside the dock's composer)."""
+    """Runs on every press starting outside the node (and outside the dock's composer).
+
+    While a modal overlay shows, only its own nodes get it: a press on its
+    backdrop runs the overlay's."""
 
 
 class LinesPreview(TypedDict):
@@ -957,7 +960,8 @@ class CalendarPreset(TypedDict, total=False):
 class MenuItem(TypedDict, total=False):
     """One command of a menu (a `menu`, a `menubar` menu or `actions.menu`):
     `checked` makes it a check row, `radio` a radio row of that group,
-    `items` a submenu."""
+    `items` a submenu, `hidden` leaves it out (`{"id": "copy", "hidden":
+    True}` in `actions.menu` leaves out Tern's Copy)."""
 
     id: Required[str]
     label: str
@@ -968,6 +972,7 @@ class MenuItem(TypedDict, total=False):
     radio: str
     disabled: bool | str
     danger: bool
+    hidden: bool
     items: Sequence[MenuEntry]
 
 

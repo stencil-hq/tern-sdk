@@ -386,7 +386,9 @@ type Actions struct {
 	// desktop ignores them.
 	Hold []MenuEntry `json:"hold,omitzero"`
 	// Outside is the action a press starting outside the node (and
-	// outside the dock's composer) runs, on every such press.
+	// outside the dock's composer) runs, on every such press. While a
+	// modal Overlay shows, only its own nodes get it: a press on its
+	// backdrop runs the Overlay's.
 	Outside string `json:"outside,omitzero"`
 }
 
