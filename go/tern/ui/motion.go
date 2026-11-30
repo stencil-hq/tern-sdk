@@ -151,12 +151,12 @@ type MeterMark struct {
 // Node builds the meter.
 func (m Meter) Node() tern.Node { return Build(tern.KindMeter, m, nil) }
 
-// Chart is bars, a sparkline, a heatmap, a line, an area or a donut (kind
+// Chart is bars, a sparkline, a heatmap, a line, an area, a donut or a scatter (kind
 // chart). Its Min and Max are the value domain and shadow Common's size
 // bounds.
 type Chart struct {
 	Common
-	// Kind is heatmap (default), bars, spark, line, area or donut.
+	// Kind is heatmap (default), bars, spark, line, area, donut or scatter.
 	Kind ChartKind `json:"kind,omitzero"`
 	// Size is sm, md (default) or lg.
 	Size Size `json:"size,omitzero"`
@@ -200,6 +200,53 @@ type Chart struct {
 	Total Rich `json:"total,omitzero"`
 	// Caption is a quiet line under a donut's ring.
 	Caption Rich `json:"caption,omitzero"`
+	// Points are a scatter's dots.
+	Points []ScatterPoint `json:"points,omitzero"`
+	// Frontier is the corner a scatter's better points lie toward: it draws
+	// the Pareto frontier and dims the points off it.
+	Frontier ChartFrontier `json:"frontier,omitzero"`
+	// XLog makes a scatter's x axis log₁₀.
+	XLog bool `json:"xLog,omitzero"`
+	// XUnit and YUnit are a scatter's axis units, written as Unit is.
+	XUnit string `json:"xUnit,omitzero"`
+	YUnit string `json:"yUnit,omitzero"`
+	// XLabel and YLabel name a scatter's axes.
+	XLabel string `json:"xLabel,omitzero"`
+	YLabel string `json:"yLabel,omitzero"`
+	// Selected is the id of the scatter point drawn ringed.
+	Selected string `json:"selected,omitzero"`
+}
+
+// ChartFrontier is the corner a scatter's better points lie toward.
+type ChartFrontier string
+
+// Frontier corners.
+const (
+	FrontierUpLeft    ChartFrontier = "up-left"
+	FrontierUpRight   ChartFrontier = "up-right"
+	FrontierDownLeft  ChartFrontier = "down-left"
+	FrontierDownRight ChartFrontier = "down-right"
+)
+
+// ScatterPoint is one dot of a scatter, skipped when X or Y is not finite
+// or X ≤ 0 under XLog.
+type ScatterPoint struct {
+	// ID is sent as the select event's item when the dot is clicked.
+	ID string  `json:"id,omitzero"`
+	X  float64 `json:"x"`
+	Y  float64 `json:"y"`
+	// Size grows the dot by Size / max(Size); nil draws the smallest dot.
+	Size *float64 `json:"size,omitzero"`
+	// Label is drawn beside a frontier, tagged or selected dot and heads
+	// the tooltip.
+	Label string `json:"label,omitzero"`
+	// Group shares a palette color and a legend row.
+	Group string `json:"group,omitzero"`
+	// Tag is a short word drawn above the label, colored by Tone.
+	Tag  string `json:"tag,omitzero"`
+	Tone Tone   `json:"tone,omitzero"`
+	// Title replaces the generated tooltip.
+	Title string `json:"title,omitzero"`
 }
 
 // ChartKind is which chart.
@@ -213,6 +260,7 @@ const (
 	ChartLine    ChartKind = "line"
 	ChartArea    ChartKind = "area"
 	ChartDonut   ChartKind = "donut"
+	ChartScatter ChartKind = "scatter"
 )
 
 // Point is one bar of a series, a point of a line or a donut's segment.

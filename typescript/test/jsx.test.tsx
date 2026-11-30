@@ -889,6 +889,16 @@ describe('controls, chat and work kinds', () => {
             ui.chart({ kind: 'donut', unit: '%', series: [{ value: 60, label: 'Hit' }, 40] }),
             'Hit 60%  40%',
          ],
+         [
+            ui.chart({
+               kind: 'scatter',
+               xLog: true,
+               xUnit: '$',
+               yUnit: '%',
+               points: [{ x: 1.5, y: 70, label: 'Opus' }, { x: 0, y: 9 }, { x: 0.2, y: 41 }],
+            }),
+            'Opus $1.5 70%\n$0.2 41%',
+         ],
       ];
       for (const [view, text] of cases) expect(plain(view)).toBe(text);
    });

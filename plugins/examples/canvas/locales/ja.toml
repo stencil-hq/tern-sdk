@@ -1,0 +1,12 @@
+[manifest]
+name = "キャンバスダッシュボード"
+description = "ウィンドウコンテキストのみで構築された永続的なネイティブダッシュボードです。"
+
+[dashboard]
+title = "ダッシュボード"
+about = "更新するとタイムスタンプが置き換わります。プログラムは実行しません。"
+open_command = "キャンバスダッシュボードを開く"
+refresh = "更新"
+not_refreshed = "まだ更新されていません"
+refreshed_at = "{ms} ms に更新しました"
+open_failed = "ダッシュボードを開けませんでした"

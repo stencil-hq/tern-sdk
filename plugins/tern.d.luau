@@ -58,6 +58,69 @@ export type RuntimeInfo = {
 	jit: boolean,
 }
 
+--- Locale's reading direction.
+export type TextDir = "ltr" | "rtl"
+
+--- CLDR cardinal or ordinal plural category.
+export type PluralCategory = "zero" | "one" | "two" | "few" | "many" | "other"
+
+export type I18nNumberOptions = {
+	locale: string?,
+	decimals: number?,
+	percent: boolean?,
+	bytes: boolean?,
+}
+
+export type I18nAgoOptions = {
+	locale: string?,
+	form: ("compact" | "prose")?,
+	now: number?,
+}
+
+export type I18nListOptions = {
+	locale: string?,
+	style: ("and" | "or" | "unit")?,
+}
+
+export type I18nPluralOptions = {
+	locale: string?,
+	ordinal: boolean?,
+}
+
+--- The `"locale"` event, delivered before rendering again.
+export type LocaleEvent = {
+	locale: string,
+	prev: string,
+	dir: TextDir,
+}
+
+export type I18nArgs = { [string]: string | number | boolean }
+export type I18nMessages = { [string]: string | I18nMessages }
+
+--- Per-VM translations and locale-sensitive formatting.
+export type I18nApi = {
+	--- The current language tag.
+	locale: () -> string,
+	dir: () -> TextDir,
+	--- The current locale, its parents, and English.
+	fallback_chain: () -> { string },
+	--- Sorted language tags loaded in this VM.
+	locales: () -> { string },
+	--- `args.locale` overrides the locale; `args.default` replaces a missing key.
+	t: (key: string, args: I18nArgs?) -> string,
+	has: (key: string, locale: string?) -> boolean,
+	--- Merges message tables by locale; returns the number of entries.
+	load: (catalogs: { [string]: I18nMessages }) -> number,
+	--- Loads catalogs from a plugin-relative directory; returns the number of locales.
+	load_dir: (rel_path: string?) -> number,
+	plural: (n: number, opts: I18nPluralOptions?) -> PluralCategory,
+	number: (n: number, opts: I18nNumberOptions?) -> string,
+	ago: (unix_secs: number, opts: I18nAgoOptions?) -> string,
+	list: (items: { string }, opts: I18nListOptions?) -> string,
+	--- Looks up a message in a built-in catalog, or returns nil.
+	host_t: (domain: string, key: string, args: I18nArgs?) -> string?,
+}
+
 --- An async result; plugins register `next`, Carly's lua calls use `await`.
 export type Awaitable<T> = {
 	--- Operation kind for diagnostics.
@@ -2292,6 +2355,8 @@ declare tern: {
 	plugin: PluginInfo,
 	--- The machine and VM.
 	runtime: RuntimeInfo,
+	--- Plugin translations and locale-sensitive formatting.
+	i18n: I18nApi,
 
 	--- Logging to Tern's log (target `tern::plugin`); arguments are joined with tabs via `tostring` (global `print` is `info`).
 	--- The default filter drops info/debug: set e.g. `STENCIL_LOG=warn,stencil=info,tern::plugin=debug`.
@@ -2519,6 +2584,7 @@ declare tern: {
 	--- Host: `spawn(spec: SpawnSpec) -> SpawnSpec?` and `reopen(ev: ReopenEvent) -> string?` (sync filters; a string
 	--- replaces `ev.command`) and `(ev, cx: EffectCx)` for `command_started`,
 	--- `command_finished`, `cwd`, `title`, `pane_exited`, `widget_action` (WidgetActionEvent).
+	--- Both deliver `locale(ev: LocaleEvent)` when their locale changes; window handlers also receive `cx`.
 	--- Window: `window_start(cx: WindowCx)` and `(ev, cx: WindowCx)`
 	--- for `focus`, `pane_created`, `pane_closed`, `tab_created`, `tab_closed`, `command_started`, `command_finished`, `cwd`,
 	--- `title`, `agent_finished`, `agent_state` (AgentStateEvent), `float_moved` (FloatMovedEvent), `session_ended`
@@ -2527,7 +2593,9 @@ declare tern: {
 	--- `widget_action(ev: WidgetActionEvent, cx) -> boolean?` (truthy takes the click; none toasts).
 	--- `window_start` runs once per plugin per window. The `spawn` and `reopen` waits (50 ms) count from when the
 	--- request is queued.
-	on: (name: string, fn: (...any) -> ...any) -> (),
+	on: ((name: "locale", fn: (ev: LocaleEvent, cx: WindowCx) -> ()) -> ())
+		& ((name: "locale", fn: (ev: LocaleEvent) -> ()) -> ())
+		& ((name: string, fn: (...any) -> ...any) -> ()),
 
 	--- Window only: adds a palette command, also bindable as action `plugin.<plugin>.<id>`.
 	command: (def: CommandDef) -> (),

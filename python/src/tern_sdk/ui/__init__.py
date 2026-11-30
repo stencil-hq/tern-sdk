@@ -129,9 +129,11 @@ from ._types import (
     CaretAnchor,
     CarouselVariant,
     ChartCol,
+    ChartFrontier,
     ChartKind,
     ChartMark,
     ChartPoint,
+    ScatterPoint,
     ChartSeries,
     ChartValue,
     ChecklistItem,
@@ -284,8 +286,8 @@ from ._types import (
 
 __all__ = [
     "ActionControl", "Actions", "AgentRetry", "AgentStats", "AgentStatus", "AgentTool", "Align",
-    "AttrValue", "Badge", "BaseProps", "Bounds", "CaretAnchor", "ChartCol", "ChartKind",
-    "ChartMark", "ChartPoint", "ChecklistItem", "ChecklistMode", "ChoiceControl", "ChoiceOption",
+    "AttrValue", "Badge", "BaseProps", "Bounds", "CaretAnchor", "ChartCol", "ChartFrontier", "ChartKind",
+    "ChartMark", "ChartPoint", "ScatterPoint", "ChecklistItem", "ChecklistMode", "ChoiceControl", "ChoiceOption",
     "CodeFold", "CodeMark", "ColumnFormat", "Common", "CommonNoBounds", "CommonNoMax", "CommonNoTitle", "Decor",
     "DiffMode", "DocComment", "DocJump", "EffortLevel",
     "ElapsedFormat", "ElementBuilder", "Extent", "Fx", "Gap", "Handler", "Handlers", "Html",

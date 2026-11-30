@@ -387,6 +387,9 @@ func TestPlainNewKinds(t *testing.T) {
 			map[string]any{"label": "ok", "value": 60}, 40, "x"}}), "ok 60%  40%\n"},
 		{"donut unit after a space", n(KindChart, map[string]any{"kind": "donut", "unit": "ms",
 			"series": []any{map[string]any{"label": "p50", "value": 3}}}), "p50 3 ms\n"},
+		{"scatter points", n(KindChart, map[string]any{"kind": "scatter", "xLog": true, "xUnit": "$", "yUnit": "%",
+			"points": []any{map[string]any{"label": "Opus", "x": 1.5, "y": 70}, map[string]any{"x": 0, "y": 9},
+				map[string]any{"x": 0.2, "y": 41}}}), "Opus $1.5 70%\n$0.2 41%\n"},
 		{"summary wins", n(KindChart, map[string]any{"kind": "line", "summary": "flat", "series": []any{1, 2}}), "flat\n"},
 	}
 	for _, c := range cases {

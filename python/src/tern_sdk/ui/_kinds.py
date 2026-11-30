@@ -44,9 +44,11 @@ from ._types import (
     CaretAnchor,
     CarouselVariant,
     ChartCol,
+    ChartFrontier,
     ChartKind,
     ChartMark,
     ChartPoint,
+    ScatterPoint,
     ChartSeries,
     ChecklistMode,
     Cite,
@@ -886,19 +888,32 @@ def chart(
     last: bool | Text | None = None,
     total: Text | None = None,
     caption: Text | None = None,
+    points: Sequence[ScatterPoint] | None = None,
+    frontier: ChartFrontier | None = None,
+    x_log: bool | None = None,
+    x_unit: str | None = None,
+    y_unit: str | None = None,
+    x_label: str | None = None,
+    y_label: str | None = None,
+    selected: str | None = None,
     **common: Unpack[CommonNoBounds],
 ) -> Node:
-    """A heatmap, a bar chart, a sparkline, a line or area chart or a donut.
+    """A heatmap, a bar chart, a sparkline, a line or area chart, a donut or
+    a scatter.
     For `bars`/`spark`/`line`/`area`, `min`/`max` fix the value domain and
     `marks` draw dashed reference lines. `line`/`area` take one series of
     points (`None` a gap) or several `ChartSeries`, x `labels` and a `last`
     value label; a `donut` takes segments, its middle `total` and a
-    `caption`. `unit` follows every value printed."""
+    `caption`. `unit` follows every value printed. A `scatter` takes
+    `points`, axis units and names, a `frontier` corner (the Pareto line,
+    the rest dimmed), `x_log` and the `selected` point's id."""
     own = {
         "kind": kind, "size": size, "token": token, "summary": summary, "series": series,
         "min": min, "max": max, "marks": marks, "cells": cells, "tips": tips, "rows": rows,
         "cols": cols, "labels": labels, "unit": unit, "last": last, "total": total,
-        "caption": caption,
+        "caption": caption, "points": points, "frontier": frontier, "xLog": x_log,
+        "xUnit": x_unit, "yUnit": y_unit, "xLabel": x_label, "yLabel": y_label,
+        "selected": selected,
     }  # fmt: skip
     return make("chart", own, (), common)
 

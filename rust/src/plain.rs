@@ -295,20 +295,12 @@ fn chart<M>(node: &Node<M>) -> Vec<String> {
 		},
 		Some("donut") => {
 			let unit = string(node, "unit").unwrap_or_default();
-			let attached = unit.starts_with(['%', '×', '°']);
 			vec![
 				series
 					.iter()
 					.filter_map(|entry| {
 						let value = entry.get("value").unwrap_or(entry).as_f64()?;
-						let shown = if CURRENCY.contains(&unit) {
-							// A currency symbol leads the number, after any minus
-							// sign.
-							let sign = if value < 0.0 { "−" } else { "" };
-							format!("{sign}{unit}{}", value.abs())
-						} else {
-							with_unit(&value.to_string(), unit, attached)
-						};
+						let shown = chart_value(value, unit);
 						Some(match entry.get("label").map(value_text) {
 							Some(label) if !label.is_empty() => format!("{label} {shown}"),
 							_ => shown,
@@ -318,7 +310,37 @@ fn chart<M>(node: &Node<M>) -> Vec<String> {
 					.join("  "),
 			]
 		},
+		Some("scatter") => {
+			let (x_unit, y_unit) =
+				(string(node, "xUnit").unwrap_or_default(), string(node, "yUnit").unwrap_or_default());
+			let log = node.props().get("xLog").and_then(Value::as_bool) == Some(true);
+			list(node, "points")
+				.iter()
+				.filter_map(|p| {
+					let (x, y) = (p.get("x")?.as_f64()?, p.get("y")?.as_f64()?);
+					if !x.is_finite() || !y.is_finite() || (log && x <= 0.0) {
+						return None;
+					}
+					let shown = format!("{} {}", chart_value(x, x_unit), chart_value(y, y_unit));
+					Some(match p.get("label").map(value_text) {
+						Some(label) if !label.is_empty() => format!("{label} {shown}"),
+						_ => shown,
+					})
+				})
+				.collect()
+		},
 		_ => Vec::new(),
+	}
+}
+
+/// A chart value with its unit: a currency symbol leads it (after any minus
+/// sign), `%`, `×` and `°` attach after it, words follow a space.
+fn chart_value(value: f64, unit: &str) -> String {
+	if CURRENCY.contains(&unit) {
+		let sign = if value < 0.0 { "−" } else { "" };
+		format!("{sign}{unit}{}", value.abs())
+	} else {
+		with_unit(&value.to_string(), unit, unit.starts_with(['%', '×', '°']))
 	}
 }
 
@@ -1795,6 +1817,11 @@ mod tests {
 				.unit("%")
 				.series(vec![ui::Point { value: 64.0, ..ui::Point::default() }]),
 			ui::chart(ui::ChartKind::Line).summary("p50 182 ms"),
+			ui::chart(ui::ChartKind::Scatter).x_log(true).x_unit("$").y_unit("%").points(vec![
+				ui::ScatterPoint { x: 1.5, y: 70.0, label: Some("Opus".into()), ..Default::default() },
+				ui::ScatterPoint { x: 0.0, y: 9.0, ..Default::default() },
+				ui::ScatterPoint { x: 0.2, y: 41.0, ..Default::default() },
+			]),
 			ui::text(crate::spans![
 				ui::span("Rust"),
 				ui::span(" ships").cite(ui::Cite::new("https://a.dev")),
@@ -1805,7 +1832,7 @@ mod tests {
 		]);
 		assert_eq!(
 			plain(view, 80),
-			"▁█\np50 ▁█\n█▁\napi 120 ms  30 ms\n64%\np50 182 ms\nRust ships[2] yearly[1][2]\n"
+			"▁█\np50 ▁█\n█▁\napi 120 ms  30 ms\n64%\np50 182 ms\nOpus $1.5 70%\n$0.2 41%\nRust ships[2] yearly[1][2]\n"
 		);
 	}
 

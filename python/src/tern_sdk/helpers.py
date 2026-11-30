@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -484,28 +485,45 @@ def _with_unit(value: str, unit: str, attached: bool) -> str:
     return f"{value}{unit}" if attached else f"{value} {unit}"
 
 
+def _chart_value(value: Json, unit: str) -> str:
+    """A chart number with its unit: a currency symbol leads it (after any
+    minus sign), `%`, `×` and `°` attach after it, words follow a space."""
+    number = _number(value)
+    if unit in _CURRENCY and number:
+        sign, digits = ("−", number[1:]) if number[0] in "-−" else ("", number)
+        return f"{sign}{unit}{digits}"
+    return _with_unit(number, unit, unit.startswith(("%", "×", "°")))
+
+
 def _chart(p: Mapping[str, Json]) -> list[str]:
     """A `line`/`area` chart as a spark per series (`label spark` with
-    several), a `donut` as `label value` segments."""
+    several), a `donut` as `label value` segments, a `scatter` as a
+    `label x y` line per point."""
     kind = p.get("kind")
     series = p.get("series")
     entries = series if isinstance(series, list) else []
     if kind == "donut":
         unit = _text(p.get("unit"))
-        attached = unit.startswith(("%", "×", "°"))
         segs = []
         for e in entries:
             seg = e if isinstance(e, Mapping) else {"value": e}
-            number = _number(seg.get("value"))
-            if unit in _CURRENCY and number:
-                # A currency symbol leads the number, after any minus sign.
-                sign, digits = ("−", number[1:]) if number[0] in "-−" else ("", number)
-                value = f"{sign}{unit}{digits}"
-            else:
-                value = _with_unit(number, unit, attached)
+            value = _chart_value(seg.get("value"), unit)
             if value:
                 segs.append(" ".join(x for x in (_text(seg.get("label")), value) if x))
         return ["  ".join(segs)] if segs else []
+    if kind == "scatter":
+        x_unit, y_unit = _text(p.get("xUnit")), _text(p.get("yUnit"))
+        log = p.get("xLog") is True
+        out = []
+        for point in _items(p, "points"):
+            x, y = point.get("x"), point.get("y")
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in (x, y)):
+                continue
+            if log and x <= 0:  # type: ignore[operator]
+                continue
+            shown = (_text(point.get("label")), _chart_value(x, x_unit), _chart_value(y, y_unit))
+            out.append(" ".join(s for s in shown if s))
+        return out
     if kind not in ("line", "area"):
         return []
     lines = [e for e in entries if isinstance(e, Mapping) and isinstance(e.get("values"), list)]

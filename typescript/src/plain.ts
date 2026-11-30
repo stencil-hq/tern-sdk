@@ -73,6 +73,12 @@ function prop(props: JsonObject, key: string): string {
    return spansText(props[key]);
 }
 
+/** A chart value with its unit: a currency symbol leads it (after any minus sign), units starting with `%`, `×` or `°` attach after it, words follow a space. */
+function chartValue(value: number, unit: string): string {
+   if (['$', '€', '£', '¥'].includes(unit)) return `${value < 0 ? '−' : ''}${unit}${Math.abs(value)}`;
+   return `${value}${unit === '' || /^[%×°]/.test(unit) ? '' : ' '}${unit}`;
+}
+
 function numProp(props: JsonObject, key: string): number | undefined {
    const value = props[key];
    return typeof value === 'number' ? value : undefined;
@@ -507,26 +513,29 @@ class Plain {
             if (kind === 'donut') {
                const entries = Array.isArray(p['series']) ? p['series'] : [];
                const unit = prop(p, 'unit');
-               // A currency symbol leads the number; a chart attaches only units starting
-               // with `%`, `×` or `°`.
-               const lead = ['$', '€', '£', '¥'].includes(unit);
-               const sep = unit === '' || /^[%×°]/.test(unit) ? '' : ' ';
                return [
                   entries
                      .map(entry => {
                         const value = isJsonObject(entry) ? numProp(entry, 'value') : entry;
                         const label = isJsonObject(entry) ? prop(entry, 'label') : '';
-                        const shown =
-                           typeof value !== 'number'
-                              ? ''
-                              : lead
-                                ? `${value < 0 ? '−' : ''}${unit}${Math.abs(value)}`
-                                : `${value}${sep}${unit}`;
+                        const shown = typeof value !== 'number' ? '' : chartValue(value, unit);
                         return [label, shown].filter(Boolean).join(' ');
                      })
                      .filter(Boolean)
                      .join('  '),
                ];
+            }
+            if (kind === 'scatter') {
+               const xUnit = prop(p, 'xUnit');
+               const yUnit = prop(p, 'yUnit');
+               const log = p['xLog'] === true;
+               return list(p, 'points').flatMap(point => {
+                  const x = numProp(point, 'x');
+                  const y = numProp(point, 'y');
+                  if (x === undefined || y === undefined || !Number.isFinite(x) || !Number.isFinite(y)) return [];
+                  if (log && x <= 0) return [];
+                  return [[prop(point, 'label'), chartValue(x, xUnit), chartValue(y, yUnit)].filter(Boolean).join(' ')];
+               });
             }
             return [
                list(p, 'series')

@@ -110,6 +110,11 @@ def test_plain_covers_the_wave_two_kinds() -> None:
         ui.chart("line", series=[1, None, 3]),
         ui.chart("donut", series=[{"value": 3, "label": "ok"}, {"value": 1.0, "label": "err"}], unit="%"),
         ui.chart("area", series=[1, 2], summary="p50 12 ms"),
+        ui.chart(
+            "scatter",
+            points=[{"x": 1.5, "y": 70, "label": "Opus"}, {"x": 0, "y": 9}, {"x": 0.2, "y": 41}],
+            x_log=True, x_unit="$", y_unit="%",
+        ),
     )
     assert tern_sdk.plain(view).split("\n") == [
         "Model: Haiku 4.5",
@@ -157,6 +162,8 @@ def test_plain_covers_the_wave_two_kinds() -> None:
         "▁█",
         "ok 3%  err 1%",
         "p50 12 ms",
+        "Opus $1.5 70%",
+        "$0.2 41%",
     ]
     marker = ui.rule("Checkpoint", variant="pin", time="14:02", end=ui.button("Restore"))
     assert tern_sdk.plain(marker, cols=24) == "-- Checkpoint · 14:02 --"

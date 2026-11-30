@@ -583,6 +583,36 @@ pub struct Point {
 	pub token: Option<String>,
 }
 
+/// One dot of a `scatter` chart.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct ScatterPoint {
+	/// Sent as the `select` event's `item` when the dot is clicked.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub id:    Option<String>,
+	/// The x value (skipped when not finite, or ≤ 0 under `xLog`).
+	pub x:     f64,
+	/// The y value (skipped when not finite).
+	pub y:     f64,
+	/// Grows the dot by `size / max(size)` (default the smallest dot).
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub size:  Option<f64>,
+	/// Drawn beside a frontier, tagged or selected dot; the tooltip's head.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub label: Option<String>,
+	/// Dots of one group share a palette color and a legend row.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub group: Option<String>,
+	/// A short word drawn above the label (`fastest`).
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub tag:   Option<String>,
+	/// The tag's color.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub tone:  Option<Tone>,
+	/// Replaces the generated tooltip.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub title: Option<String>,
+}
+
 /// One line of a multi-series `line` or `area` chart.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Series {

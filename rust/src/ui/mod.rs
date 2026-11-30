@@ -1371,6 +1371,23 @@ impl<M> Chart<M> {
 		/// `bars`/`spark`/`line`/`area`: dashed reference lines in value
 		/// units.
 		marks(Vec<ChartMark>) = "marks";
+		/// `scatter`: the dots.
+		points(Vec<ScatterPoint>) = "points";
+		/// `scatter`: the corner better points lie toward; draws the Pareto
+		/// frontier and dims the points off it.
+		frontier(ChartFrontier) = "frontier";
+		/// `scatter`: a log₁₀ x axis.
+		x_log(bool) = "xLog";
+		/// `scatter`: the x values' unit, written as `unit` is.
+		x_unit(String) = "xUnit";
+		/// `scatter`: the y values' unit, written as `unit` is.
+		y_unit(String) = "yUnit";
+		/// `scatter`: the x axis name.
+		x_label(String) = "xLabel";
+		/// `scatter`: the y axis name.
+		y_label(String) = "yLabel";
+		/// `scatter`: the id of the point drawn ringed.
+		selected(String) = "selected";
 		/// `heatmap`: rows of intensities 0–1.
 		cells(Vec<Vec<Option<f64>>>) = "cells";
 		/// `heatmap`: a tooltip per cell.

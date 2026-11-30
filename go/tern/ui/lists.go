@@ -179,6 +179,9 @@ const (
 	PaneSide  PickerPane = "side"
 	PaneBelow PickerPane = "below"
 	PaneNone  PickerPane = "none"
+	// PaneAside is a card of its own beside an anchored md sheet, hidden
+	// without room (side without an anchor).
+	PaneAside PickerPane = "aside"
 )
 
 // PickerFocus is which part of a picker the keys drive.

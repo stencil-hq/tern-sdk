@@ -426,6 +426,17 @@ export interface Actions {
     * backdrop runs the overlay's.
     */
    readonly outside?: string;
+   /**
+    * What throwing the node runs, per side: the pointer drags it, tilting; released past the
+    * threshold toward a side with an action (or flicked that way) it flies off and the action
+    * runs, as a click's; short of it, it springs back.
+    */
+   readonly swipe?: {
+      readonly left?: string;
+      readonly right?: string;
+      readonly up?: string;
+      readonly down?: string;
+   };
 }
 
 /** The props every node takes. */
@@ -1025,7 +1036,8 @@ export interface PickerAction {
 export interface PickerProps {
    readonly size?: 'md' | 'lg' | 'screen' | (string & {});
    readonly layout?: 'rows' | 'cards' | 'timeline' | 'tree' | (string & {});
-   readonly preview?: 'side' | 'below' | 'none' | (string & {});
+   /** `aside`: a card of its own beside an anchored `md` sheet, hidden without room (`side` without an anchor). */
+   readonly preview?: 'side' | 'below' | 'none' | 'aside' | (string & {});
    readonly title?: Spans;
    readonly subtitle?: Spans;
    readonly icon?: IconName;
@@ -1144,6 +1156,28 @@ export interface ChartPoint {
    readonly token?: string;
 }
 
+/** One dot of a `scatter` chart. */
+export interface ScatterPoint {
+   /** Sent as the `select` event's `item` when the dot is clicked. */
+   readonly id?: string;
+   /** Skipped when not finite, or ≤ 0 under `xLog`. */
+   readonly x: number;
+   /** Skipped when not finite. */
+   readonly y: number;
+   /** Grows the dot by `size / max(size)`; absent draws the smallest dot. */
+   readonly size?: number;
+   /** Drawn beside a frontier, tagged or selected dot; the tooltip's head. */
+   readonly label?: string;
+   /** Dots of one group share a palette color and a legend row. */
+   readonly group?: string;
+   /** A short word drawn above the label (`fastest`). */
+   readonly tag?: string;
+   /** The tag's color. */
+   readonly tone?: Tone;
+   /** Replaces the generated tooltip. */
+   readonly title?: string;
+}
+
 /** One series of a `line` or `area` chart with several. */
 export interface ChartSeries {
    /** Names its legend chip and its part of the tooltip. */
@@ -1160,7 +1194,7 @@ export interface ChartSeries {
 
 /** Props of `chart`. */
 export interface ChartProps {
-   readonly kind?: 'heatmap' | 'bars' | 'spark' | 'line' | 'area' | 'donut' | (string & {});
+   readonly kind?: 'heatmap' | 'bars' | 'spark' | 'line' | 'area' | 'donut' | 'scatter' | (string & {});
    readonly size?: 'sm' | 'md' | 'lg' | (string & {});
    /** The first series' color; further series without a `token` take the chart palette. */
    readonly token?: string;
@@ -1188,6 +1222,22 @@ export interface ChartProps {
       readonly tone?: Tone;
       readonly title?: string;
    }[];
+   /** `scatter`: the dots. */
+   readonly points?: readonly ScatterPoint[];
+   /** `scatter`: the corner better points lie toward; draws the Pareto frontier and dims the points off it. */
+   readonly frontier?: 'up-left' | 'up-right' | 'down-left' | 'down-right' | (string & {});
+   /** `scatter`: a log₁₀ x axis. */
+   readonly xLog?: boolean;
+   /** `scatter`: the x values' unit, written as `unit` is. */
+   readonly xUnit?: string;
+   /** `scatter`: the y values' unit, written as `unit` is. */
+   readonly yUnit?: string;
+   /** `scatter`: the x axis name. */
+   readonly xLabel?: string;
+   /** `scatter`: the y axis name. */
+   readonly yLabel?: string;
+   /** `scatter`: the id of the point drawn ringed. */
+   readonly selected?: string;
    readonly cells?: readonly (readonly (number | null)[])[];
    readonly tips?: readonly (readonly (string | null)[])[];
    readonly rows?: readonly string[];

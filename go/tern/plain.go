@@ -840,7 +840,7 @@ func diffLines(pr map[string]any) []string {
 }
 
 // chartLines is a chart's summary, or its series: values, sparklines of
-// lines and areas, or a donut's segments.
+// lines and areas, a donut's segments, or a scatter's `label x y` points.
 func chartLines(pr map[string]any) []string {
 	if s := spansText(pr["summary"]); s != "" {
 		return []string{s}
@@ -873,6 +873,21 @@ func chartLines(pr map[string]any) []string {
 			}
 		}
 		return nonEmpty(strings.Join(parts, "  "))
+	case "scatter":
+		points, _ := pr["points"].([]any)
+		xLog, _ := pr["xLog"].(bool)
+		var lines []string
+		for _, pt := range points {
+			m, _ := pt.(map[string]any)
+			x, okX := num(m["x"])
+			y, okY := num(m["y"])
+			if !okX || !okY || math.IsInf(x, 0) || math.IsNaN(x) || math.IsInf(y, 0) || math.IsNaN(y) || (xLog && x <= 0) {
+				continue
+			}
+			lines = append(lines, join(" ", str(m, "label"),
+				chartUnit(fmtNum(x), str(pr, "xUnit")), chartUnit(fmtNum(y), str(pr, "yUnit"))))
+		}
+		return lines
 	}
 	var parts []string
 	for _, pt := range series {

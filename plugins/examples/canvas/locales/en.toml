@@ -1,0 +1,12 @@
+[manifest]
+name = "Canvas Dashboard"
+description = "A persistent native dashboard built entirely in the window context."
+
+[dashboard]
+title = "Dashboard"
+about = "Refresh replaces the timestamp; it runs no programs."
+open_command = "Open canvas dashboard"
+refresh = "Refresh"
+not_refreshed = "Not refreshed yet"
+refreshed_at = "Refreshed at {ms} ms"
+open_failed = "Dashboard not opened"

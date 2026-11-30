@@ -1,0 +1,12 @@
+[manifest]
+name = "Panel de lienzo"
+description = "Un panel nativo persistente creado completamente en el contexto de ventana."
+
+[dashboard]
+title = "Panel"
+about = "Actualizar reemplaza la marca de tiempo; no ejecuta ningún programa."
+open_command = "Abrir panel de lienzo"
+refresh = "Actualizar"
+not_refreshed = "Aún no actualizado"
+refreshed_at = "Actualizado a los {ms} ms"
+open_failed = "No se pudo abrir el panel"

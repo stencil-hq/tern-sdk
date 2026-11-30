@@ -55,7 +55,8 @@ MeterStyle: TypeAlias = Literal["bar", "ring", "blocks", "wave"]
 """A meter's shape."""
 Size3: TypeAlias = Literal["sm", "md", "lg"]
 """Small, medium or large."""
-ChartKind: TypeAlias = Literal["heatmap", "bars", "spark", "line", "area", "donut"]
+ChartKind: TypeAlias = Literal["heatmap", "bars", "spark", "line", "area", "donut", "scatter"]
+ChartFrontier: TypeAlias = Literal["up-left", "up-right", "down-left", "down-right"]
 """Which chart a `chart` draws."""
 EffortLevel: TypeAlias = Literal["off", "minimal", "low", "medium", "high", "xhigh", "max"]
 """A thinking-effort rung."""
@@ -85,7 +86,7 @@ PickerSize: TypeAlias = Literal["md", "lg", "screen"]
 """A picker sheet's size."""
 PickerLayout: TypeAlias = Literal["rows", "cards", "timeline", "tree"]
 """A picker's row template."""
-PickerPreview: TypeAlias = Literal["side", "below", "none"]
+PickerPreview: TypeAlias = Literal["side", "below", "none", "aside"]
 """Where a picker's preview sits."""
 PickerFocus: TypeAlias = Literal["list", "scopes", "tabs", "strip", "preview"]
 """Which part of a picker the keys drive."""
@@ -573,6 +574,28 @@ class ChartPoint(TypedDict, total=False):
     """This bar's fill instead of the chart's `token`."""
     token: str
     """A donut segment's color."""
+
+
+class ScatterPoint(TypedDict, total=False):
+    """One dot of a `scatter` chart; skipped when `x` or `y` is not finite,
+    or `x` ≤ 0 under `xLog`."""
+
+    id: str
+    """Sent as the `select` event's `item` when the dot is clicked."""
+    x: Required[float]
+    y: Required[float]
+    size: float
+    """Grows the dot by `size / max(size)`; absent draws the smallest dot."""
+    label: str
+    """Drawn beside a frontier, tagged or selected dot; the tooltip's head."""
+    group: str
+    """Dots of one group share a palette color and a legend row."""
+    tag: str
+    """A short word drawn above the label (`fastest`)."""
+    tone: Tone
+    """The tag's color."""
+    title: str
+    """Replaces the generated tooltip."""
 
 
 class ChartValue(TypedDict, total=False):
