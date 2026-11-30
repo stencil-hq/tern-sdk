@@ -1817,11 +1817,20 @@ mod tests {
 				.unit("%")
 				.series(vec![ui::Point { value: 64.0, ..ui::Point::default() }]),
 			ui::chart(ui::ChartKind::Line).summary("p50 182 ms"),
-			ui::chart(ui::ChartKind::Scatter).x_log(true).x_unit("$").y_unit("%").points(vec![
-				ui::ScatterPoint { x: 1.5, y: 70.0, label: Some("Opus".into()), ..Default::default() },
-				ui::ScatterPoint { x: 0.0, y: 9.0, ..Default::default() },
-				ui::ScatterPoint { x: 0.2, y: 41.0, ..Default::default() },
-			]),
+			ui::chart(ui::ChartKind::Scatter)
+				.x_log(true)
+				.x_unit("$")
+				.y_unit("%")
+				.points(vec![
+					ui::ScatterPoint {
+						x: 1.5,
+						y: 70.0,
+						label: Some("Opus".into()),
+						..Default::default()
+					},
+					ui::ScatterPoint { x: 0.0, y: 9.0, ..Default::default() },
+					ui::ScatterPoint { x: 0.2, y: 41.0, ..Default::default() },
+				]),
 			ui::text(crate::spans![
 				ui::span("Rust"),
 				ui::span(" ships").cite(ui::Cite::new("https://a.dev")),
@@ -1832,7 +1841,8 @@ mod tests {
 		]);
 		assert_eq!(
 			plain(view, 80),
-			"▁█\np50 ▁█\n█▁\napi 120 ms  30 ms\n64%\np50 182 ms\nOpus $1.5 70%\n$0.2 41%\nRust ships[2] yearly[1][2]\n"
+			"▁█\np50 ▁█\n█▁\napi 120 ms  30 ms\n64%\np50 182 ms\nOpus $1.5 70%\n$0.2 41%\nRust \
+			 ships[2] yearly[1][2]\n"
 		);
 	}
 

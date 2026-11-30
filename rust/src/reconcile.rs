@@ -154,7 +154,7 @@ struct Build<'a, M> {
 	/// See [`Rendered::sources`].
 	sources:  Vec<Node<M>>,
 	/// The handlers of the nodes built, by id, in build order.
-	handlers: Vec<(String, Vec<(Route, Handler<M>)>)>,
+	handlers: Vec<(String, Routed<M>)>,
 	/// Ids of the last render's nodes built again.
 	replaced: Vec<&'a str>,
 	/// The last render's subtrees no node has now.
@@ -270,7 +270,7 @@ impl<'a, M> Build<'a, M> {
 }
 
 /// Drops the handlers of `tree`'s nodes.
-fn forget<M>(by_id: &mut HashMap<String, Vec<(Route, Handler<M>)>>, tree: &Tree) {
+fn forget<M>(by_id: &mut HashMap<String, Routed<M>>, tree: &Tree) {
 	by_id.remove(&tree.0.id);
 	for child in &tree.0.children {
 		forget(by_id, child);
@@ -284,10 +284,17 @@ thread_local! {
 }
 
 /// Counts a node built or diffed (in tests).
+#[cfg(test)]
 fn visited() {
-	#[cfg(test)]
 	VISITED.with(|n| n.set(n.get() + 1));
 }
+
+/// Counts nothing outside tests.
+#[cfg(not(test))]
+const fn visited() {}
+
+/// A node's handlers with the routes they answer, in the order attached.
+type Routed<M> = Vec<(Route, Handler<M>)>;
 
 /// What a handler is routed by.
 enum Route {
@@ -304,7 +311,7 @@ pub(crate) struct Rendered<M> {
 	/// The trees.
 	doc:     Doc,
 	/// Each node's handlers, in the order attached.
-	by_id:   HashMap<String, Vec<(Route, Handler<M>)>>,
+	by_id:   HashMap<String, Routed<M>>,
 	/// The topmost shared nodes the trees were built from. Holding them
 	/// keeps each tree's source alive and unchanged, as changing a node
 	/// that a clone shares copies it first.
@@ -401,7 +408,7 @@ fn attach<M>(
 	id: &str,
 	props: &mut Map<String, Value>,
 	handlers: Vec<(Trigger, Handler<M>)>,
-) -> Vec<(Route, Handler<M>)> {
+) -> Routed<M> {
 	let mut out = Vec::with_capacity(handlers.len());
 	for (trigger, handler) in handlers {
 		let route = match trigger {
