@@ -688,6 +688,7 @@ export type ReopenEvent = {
 --- Native pane kinds; agent and plugin blocks are programs with terminal surfaces.
 export type PaneKind = "terminal" | "agent" | "plugin" | "browser" | "file" | "git"
 	| "database" | "notebook" | "board" | "canvas" | "procs" | "screen" | "profile" | "carly"
+	| "workplane"
 
 --- A pane from host listing or window inspection; native blocks have no shell-state fields.
 export type PaneInfo = {
@@ -1837,6 +1838,8 @@ export type BlockTypeInfo = {
 	icon: string,
 	--- Whether the palette offers creation.
 	palette: boolean,
+	--- Whether the block has its tab to itself.
+	fullscreen: boolean,
 }
 
 --- A one-based inclusive span of lines touched by a document edit.
