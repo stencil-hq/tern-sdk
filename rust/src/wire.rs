@@ -312,6 +312,8 @@ pub mod feature {
 	/// Terminal: an `image` whose action is `annotate` opens the user's
 	/// annotation editor, its result coming back as a `change`.
 	pub const ANNOTATE: &str = "annotate";
+	/// Terminal: a `picker` honors `window` and sends `range` events.
+	pub const WINDOW: &str = "window";
 }
 
 // ---------------------------------------------------------------------------
@@ -1195,6 +1197,21 @@ event_struct!(
 );
 
 event_struct!(
+	/// `range`: a windowed `picker` asks for entries `from` (inclusive) to `to`
+	/// (exclusive) of its list.
+	Range {
+		/// The surface.
+		sf: Option<String>,
+		/// The picker.
+		id: String,
+		/// The first entry asked for.
+		from: u64,
+		/// The entry after the last asked for.
+		to: u64,
+	}
+);
+
+event_struct!(
 	/// `action`: a pointer action with a custom name.
 	Action {
 		/// The surface.
@@ -1398,6 +1415,8 @@ pub enum Event {
 	Select(Select),
 	/// `activate`.
 	Activate(Select),
+	/// `range`.
+	Range(Range),
 	/// `action`.
 	Action(Action),
 	/// `change`.
@@ -1443,6 +1462,7 @@ impl Event {
 			"toggle" => typed(map).map_or_else(Self::Unknown, Self::Toggle),
 			"select" => typed(map).map_or_else(Self::Unknown, Self::Select),
 			"activate" => typed(map).map_or_else(Self::Unknown, Self::Activate),
+			"range" => typed(map).map_or_else(Self::Unknown, Self::Range),
 			"action" => typed(map).map_or_else(Self::Unknown, Self::Action),
 			"change" => typed(map).map_or_else(Self::Unknown, Self::Change),
 			"comment" => typed(map).map_or_else(Self::Unknown, Self::Comment),
@@ -1470,6 +1490,7 @@ impl Event {
 			Self::Checkout(e) => &e.raw,
 			Self::Toggle(e) => &e.raw,
 			Self::Select(e) | Self::Activate(e) => &e.raw,
+			Self::Range(e) => &e.raw,
 			Self::Action(e) => &e.raw,
 			Self::Change(e) => &e.raw,
 			Self::Comment(e) => &e.raw,
@@ -1612,6 +1633,14 @@ mod tests {
 		assert!(matches!(
 			decode(json!({"ev": "activate", "id": "main.st", "item": "frame"})),
 			Event::Activate(s) if s.item == "frame"
+		));
+	}
+
+	#[test]
+	fn ranges_carry_the_span() {
+		assert!(matches!(
+			decode(json!({"ev": "range", "sf": "s1", "id": "main.p", "from": 1200, "to": 1236})),
+			Event::Range(r) if (r.id.as_str(), r.from, r.to) == ("main.p", 1200, 1236)
 		));
 	}
 }

@@ -25,7 +25,7 @@ PROGRAM_FEATURES: Final = ("edit", "undo", "send")
 """Features a program may announce in its `hello`."""
 TERMINAL_FEATURES: Final = (
     "blobs", "settle", "adopt", "dock", "reduce-motion", "aside",
-    "scroll", "styles", "flow", "font", "pace", "annotate",
+    "scroll", "styles", "flow", "font", "pace", "annotate", "window",
 )  # fmt: skip
 """Features a terminal may list in its `hello` reply."""
 
@@ -607,6 +607,16 @@ class ActivateEvent(Event):
 
 
 @dataclass(frozen=True, kw_only=True)
+class RangeEvent(Event):
+    """A windowed `picker` (`id`) asking for entries `from_` (inclusive) to
+    `to` (exclusive) of its list; `from` on the wire."""
+
+    id: str | None
+    from_: int | None
+    to: int | None
+
+
+@dataclass(frozen=True, kw_only=True)
 class ActionEvent(Event):
     """A custom pointer action `act` (with `value` after `=`) on node `id`;
     `item` is the table row it came from (a button cell or row menu), or
@@ -759,6 +769,8 @@ def decode_event(raw: dict[str, Json]) -> Event:
             return SelectEvent(**base, id=_str(raw, "id"), item=_item(raw, "item"), values=_obj(raw, "values"))
         case "activate":
             return ActivateEvent(**base, id=_str(raw, "id"), item=_item(raw, "item"), values=_obj(raw, "values"))
+        case "range":
+            return RangeEvent(**base, id=_str(raw, "id"), from_=_int(raw, "from"), to=_int(raw, "to"))
         case "action":
             return ActionEvent(
                 **base,

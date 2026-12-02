@@ -143,6 +143,7 @@ export const TERMINAL_FEATURES = [
    'flow',
    'font',
    'pace',
+   'window',
 ] as const;
 
 /** A terminal feature of the `hello` reply, or a newer one. */
@@ -535,6 +536,16 @@ export interface ActivateEvent {
    readonly raw: JsonObject;
 }
 
+/** A windowed `picker` asks for entries `from` (inclusive) to `to` (exclusive) of its list. */
+export interface RangeEvent {
+   readonly ev: 'range';
+   readonly sf: string;
+   readonly id: string;
+   readonly from: number;
+   readonly to: number;
+   readonly raw: JsonObject;
+}
+
 /** A named pointer action ran on a node. */
 export interface ActionEvent {
    readonly ev: 'action';
@@ -691,6 +702,7 @@ export type TspEvent =
    | ToggleEvent
    | SelectEvent
    | ActivateEvent
+   | RangeEvent
    | ActionEvent
    | ChangeEvent
    | CommentEvent
@@ -831,6 +843,14 @@ export function decodeEvent(raw: JsonObject): TspEvent {
             { ev, sf, id, item, raw },
             { values: formValues(raw) }
          );
+      }
+      case 'range': {
+         const from = num(raw, 'from');
+         const to = num(raw, 'to');
+         if (sf === undefined || id === undefined || from === undefined || to === undefined) {
+            return unknown();
+         }
+         return { ev, sf, id, from, to, raw };
       }
       case 'action': {
          const act = str(raw, 'act');

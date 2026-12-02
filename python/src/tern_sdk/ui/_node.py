@@ -16,6 +16,7 @@ from ..wire import (
     Event,
     FocusEvent,
     Json,
+    RangeEvent,
     SelectEvent,
     SendEvent,
     ToggleEvent,
@@ -64,6 +65,7 @@ class Handlers(TypedDict, total=False):
     on_toggle: Callable[[ToggleEvent], object] | None
     on_select: Callable[[SelectEvent], object] | None
     on_activate: Callable[[ActivateEvent], object] | None
+    on_range: Callable[[RangeEvent], object] | None
     on_change: Callable[[ChangeEvent], object] | None
     on_comment: Callable[[CommentEvent], object] | None
     on_uncomment: Callable[[UncommentEvent], object] | None
@@ -171,6 +173,7 @@ _EVENT_HANDLERS = (
     ("on_toggle", "toggle"),
     ("on_select", "select"),
     ("on_activate", "activate"),
+    ("on_range", "range"),
     ("on_change", "change"),
     ("on_comment", "comment"),
     ("on_uncomment", "uncomment"),

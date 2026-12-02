@@ -1056,6 +1056,15 @@ pub struct PickerColumn {
 	pub min:      Option<u32>,
 }
 
+/// A picker's window: `order` is entries `at`… of a list `size` long.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct PickerWindow {
+	/// The index of `order`'s first entry.
+	pub at:   u64,
+	/// The whole list's length.
+	pub size: u64,
+}
+
 /// A picker confirm strip.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Confirm {

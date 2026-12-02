@@ -107,6 +107,7 @@ from ._types import (
     PickerState,
     PickerStrip,
     PickerTab,
+    PickerWindow,
     PrefsEditing,
     PrefsPage,
     PrefsSection,
@@ -767,6 +768,7 @@ def picker(
     items_add: Sequence[PickerItem] | None = None,
     items_del: Sequence[str] | None = None,
     order: Sequence[str | PickerGroup] | None = None,
+    window: PickerWindow | None = None,
     selected: str | None = None,
     current: Sequence[str] | None = None,
     hits: Mapping[str, Sequence[Sequence[int]]] | None = None,
@@ -780,12 +782,14 @@ def picker(
     actions: Sequence[PickerAction] | None = None,
     **common: Unpack[PickerCommon],
 ) -> Node:
-    """A searchable picker sheet; children are its preview pane's content."""
+    """A searchable picker sheet; children are its preview pane's content.
+    `window` places `order` in a longer list (terminal feature `window`;
+    `on_range` asks for the entries it lacks)."""
     own: dict[str, Json] = {
         "size": size, "layout": layout, "preview": preview, "title": title, "subtitle": subtitle,
         "icon": icon, "query": query, "cursor": cursor, "placeholder": placeholder, "noun": noun,
         "focus": focus, "state": state, "message": message, "empty": empty, "total": total,
-        "items": items, "itemsAdd": items_add, "itemsDel": items_del, "order": order,
+        "items": items, "itemsAdd": items_add, "itemsDel": items_del, "order": order, "window": window,
         "selected": selected, "current": current, "hits": hits, "columns": columns,
         "confirm": confirm, "scopes": scopes, "scope": scope, "tabs": tabs, "tab": tab,
         "strip": strip, "actions": actions,

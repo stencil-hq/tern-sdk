@@ -212,7 +212,7 @@ ui.Editor{Common: ui.Common{Key: "ed", OnSend: func(e *tern.Send) { … }}}
 - `OnAction` runs on `action` events by `act` (or `act=value` when the
   value is a string; a table's sort, an otp's cell or a questionnaire's
   answers arrive in `Action.Value` as decoded JSON).
-- `OnToggle`, `OnSelect`, `OnActivate`, `OnChange`, `OnComment`,
+- `OnToggle`, `OnSelect`, `OnActivate`, `OnRange`, `OnChange`, `OnComment`,
   `OnUncomment`, `OnEditing`, `OnFocus`, `OnEdit`, `OnUndo`, `OnSend` run on
   those events.
 

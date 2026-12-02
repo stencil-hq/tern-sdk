@@ -1054,6 +1054,11 @@ export interface PickerProps {
    readonly itemsAdd?: readonly PickerItem[];
    readonly itemsDel?: readonly string[];
    readonly order?: readonly (string | PickerGroup)[];
+   /**
+    * `order` is entries `at`… of a list `size` long (item ids only); the rest are placeholder rows,
+    * asked for with `range` events. Needs the terminal feature `window`.
+    */
+   readonly window?: { readonly at: number; readonly size: number };
    readonly selected?: string;
    readonly current?: readonly string[];
    readonly hits?: Readonly<Record<string, readonly (readonly [number, number])[]>>;

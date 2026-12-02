@@ -134,6 +134,10 @@ type Picker struct {
 	ItemsDel []string `json:"itemsDel,omitzero"`
 	// Order is what to show: item ids and group headers.
 	Order []OrderEntry `json:"order,omitzero"`
+	// Window makes Order entries At… of a list Size long; the rest are
+	// placeholder rows, asked for with range events (OnRange). Needs the
+	// terminal feature window.
+	Window *PickerWindow `json:"window,omitzero"`
 	// Selected is the selected item id.
 	Selected string `json:"selected,omitzero"`
 	// Current are item ids marked current.
@@ -296,6 +300,14 @@ const (
 	FormatElapsed ColumnFormat = "elapsed"
 	FormatDim     ColumnFormat = "dim"
 )
+
+// PickerWindow places a picker's Order in a longer list.
+type PickerWindow struct {
+	// At is the index of Order's first entry.
+	At int `json:"at"`
+	// Size is the whole list's length.
+	Size int `json:"size"`
+}
 
 // Confirm is a confirm strip over a picker's selected row.
 type Confirm struct {

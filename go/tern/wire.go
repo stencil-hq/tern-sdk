@@ -162,6 +162,8 @@ const (
 	// TermFeatureAnnotate says an image whose action is annotate opens the
 	// user's annotation editor, its result coming back as a change event.
 	TermFeatureAnnotate = "annotate"
+	// TermFeatureWindow says a picker honors its window prop and sends range events.
+	TermFeatureWindow = "window"
 )
 
 // Message verbs, program to terminal and terminal to program.

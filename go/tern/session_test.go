@@ -269,6 +269,9 @@ func TestEventsCarryNewKindsPayloads(t *testing.T) {
 	if e := decode(`{"ev":"activate","id":"st","item":0}`).(*Activate); e.Item != "0" || e.Target() != "st" {
 		t.Errorf("stacktrace activate %+v", e)
 	}
+	if e := decode(`{"ev":"range","id":"p","from":1200,"to":1236}`).(*Range); e.From != 1200 || e.To != 1236 || e.Target() != "p" {
+		t.Errorf("picker range %+v", e)
+	}
 	if e := decode(`{"ev":"select","sf":"s1","id":"l","item":"main.l.a"}`).(*Select); e.Item != "main.l.a" || e.Surface() != "s1" {
 		t.Errorf("list select %+v", e)
 	}

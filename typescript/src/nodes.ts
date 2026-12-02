@@ -14,6 +14,7 @@ import type {
    FocusEvent,
    Json,
    JsonObject,
+   RangeEvent,
    SelectEvent,
    SendEvent,
    ToggleEvent,
@@ -39,6 +40,8 @@ export interface Handlers {
    readonly onToggle?: Handler<ToggleEvent>;
    readonly onSelect?: Handler<SelectEvent>;
    readonly onActivate?: Handler<ActivateEvent>;
+   /** Runs on a windowed `picker`'s `range` events. */
+   readonly onRange?: Handler<RangeEvent>;
    readonly onChange?: Handler<ChangeEvent>;
    readonly onComment?: Handler<CommentEvent>;
    readonly onUncomment?: Handler<UncommentEvent>;
@@ -239,6 +242,9 @@ function takeHandler(handlers: Mutable<Handlers>, key: string, value: unknown): 
          return true;
       case 'onActivate':
          if (isHandler<ActivateEvent>(value)) handlers.onActivate = value;
+         return true;
+      case 'onRange':
+         if (isHandler<RangeEvent>(value)) handlers.onRange = value;
          return true;
       case 'onChange':
          if (isHandler<ChangeEvent>(value)) handlers.onChange = value;

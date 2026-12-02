@@ -78,6 +78,8 @@ type Handlers struct {
 	OnSelect func(*Select)
 	// OnActivate runs on activate events (for a list, its items').
 	OnActivate func(*Activate)
+	// OnRange runs on a windowed picker's range events.
+	OnRange func(*Range)
 	// OnChange runs when a control or prefs row changes.
 	OnChange func(*Change)
 	// OnComment runs when the user adds a doc comment or edits its note.
@@ -99,7 +101,7 @@ type Handlers struct {
 // empty reports whether no handler is set.
 func (h *Handlers) empty() bool {
 	return h.OnClick == nil && h.OnDblClick == nil && len(h.OnMenu) == 0 && len(h.OnHold) == 0 && len(h.OnAction) == 0 &&
-		h.OnToggle == nil && h.OnSelect == nil && h.OnActivate == nil && h.OnChange == nil &&
+		h.OnToggle == nil && h.OnSelect == nil && h.OnActivate == nil && h.OnRange == nil && h.OnChange == nil &&
 		h.OnComment == nil && h.OnUncomment == nil && h.OnEditing == nil &&
 		h.OnFocus == nil && h.OnEdit == nil && h.OnUndo == nil && h.OnSend == nil
 }
@@ -208,6 +210,8 @@ func (b *bound) route(ev Event) bool {
 		return call(b.OnSelect, e)
 	case *Activate:
 		return call(b.OnActivate, e)
+	case *Range:
+		return call(b.OnRange, e)
 	case *Change:
 		return call(b.OnChange, e)
 	case *Comment:

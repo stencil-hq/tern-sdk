@@ -751,6 +751,15 @@ class PickerScope(TypedDict, total=False):
     disabled: bool | str
 
 
+class PickerWindow(TypedDict):
+    """A picker's window: `order` is entries `at`… of a list `size` long; the
+    rest are placeholder rows, asked for with `range` events. Needs the
+    terminal feature `window`."""
+
+    at: int
+    size: int
+
+
 class PickerTab(TypedDict, total=False):
     """A picker tab."""
 

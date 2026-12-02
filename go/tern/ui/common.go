@@ -92,6 +92,8 @@ type Common struct {
 	OnSelect func(*tern.Select) `json:"-"`
 	// OnActivate runs on activate events (a list's item activations).
 	OnActivate func(*tern.Activate) `json:"-"`
+	// OnRange runs on a windowed picker's range events.
+	OnRange func(*tern.Range) `json:"-"`
 	// OnChange runs when a control or prefs row changes.
 	OnChange func(*tern.Change) `json:"-"`
 	// OnComment runs when the user adds a doc comment or edits its note.
@@ -143,6 +145,7 @@ type CommonWithoutTitle struct {
 	OnToggle    func(*tern.Toggle)            `json:"-"`
 	OnSelect    func(*tern.Select)            `json:"-"`
 	OnActivate  func(*tern.Activate)          `json:"-"`
+	OnRange     func(*tern.Range)             `json:"-"`
 	OnChange    func(*tern.Change)            `json:"-"`
 	OnComment   func(*tern.Comment)           `json:"-"`
 	OnUncomment func(*tern.Uncomment)         `json:"-"`
@@ -157,7 +160,7 @@ func (c CommonWithoutTitle) common() Common {
 	return Common{
 		Props: c.Props, OnClick: c.OnClick, OnDblClick: c.OnDblClick,
 		OnMenu: c.OnMenu, OnHold: c.OnHold, OnAction: c.OnAction, OnToggle: c.OnToggle,
-		OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnChange: c.OnChange,
+		OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnRange: c.OnRange, OnChange: c.OnChange,
 		OnComment: c.OnComment, OnUncomment: c.OnUncomment, OnEditing: c.OnEditing,
 		OnFocus: c.OnFocus, OnEdit: c.OnEdit, OnUndo: c.OnUndo, OnSend: c.OnSend,
 	}
@@ -195,6 +198,7 @@ type CommonWithoutMax struct {
 	OnToggle    func(*tern.Toggle)            `json:"-"`
 	OnSelect    func(*tern.Select)            `json:"-"`
 	OnActivate  func(*tern.Activate)          `json:"-"`
+	OnRange     func(*tern.Range)             `json:"-"`
 	OnChange    func(*tern.Change)            `json:"-"`
 	OnComment   func(*tern.Comment)           `json:"-"`
 	OnUncomment func(*tern.Uncomment)         `json:"-"`
@@ -209,7 +213,7 @@ func (c CommonWithoutMax) common() Common {
 	return Common{
 		Props: c.Props, OnClick: c.OnClick, OnDblClick: c.OnDblClick,
 		OnMenu: c.OnMenu, OnHold: c.OnHold, OnAction: c.OnAction, OnToggle: c.OnToggle,
-		OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnChange: c.OnChange,
+		OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnRange: c.OnRange, OnChange: c.OnChange,
 		OnComment: c.OnComment, OnUncomment: c.OnUncomment, OnEditing: c.OnEditing,
 		OnFocus: c.OnFocus, OnEdit: c.OnEdit, OnUndo: c.OnUndo, OnSend: c.OnSend,
 	}
@@ -247,6 +251,7 @@ type PickerCommon struct {
 	OnToggle    func(*tern.Toggle)            `json:"-"`
 	OnSelect    func(*tern.Select)            `json:"-"`
 	OnActivate  func(*tern.Activate)          `json:"-"`
+	OnRange     func(*tern.Range)             `json:"-"`
 	OnChange    func(*tern.Change)            `json:"-"`
 	OnComment   func(*tern.Comment)           `json:"-"`
 	OnUncomment func(*tern.Uncomment)         `json:"-"`
@@ -261,7 +266,7 @@ func (c PickerCommon) common() Common {
 	return Common{
 		Props: c.Props, OnClick: c.OnClick, OnDblClick: c.OnDblClick,
 		OnMenu: c.OnMenu, OnHold: c.OnHold, OnAction: c.OnAction, OnToggle: c.OnToggle,
-		OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnChange: c.OnChange,
+		OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnRange: c.OnRange, OnChange: c.OnChange,
 		OnComment: c.OnComment, OnUncomment: c.OnUncomment, OnEditing: c.OnEditing,
 		OnFocus: c.OnFocus, OnEdit: c.OnEdit, OnUndo: c.OnUndo, OnSend: c.OnSend,
 	}
@@ -298,6 +303,7 @@ type CommonWithoutActions struct {
 	OnToggle    func(*tern.Toggle)            `json:"-"`
 	OnSelect    func(*tern.Select)            `json:"-"`
 	OnActivate  func(*tern.Activate)          `json:"-"`
+	OnRange     func(*tern.Range)             `json:"-"`
 	OnChange    func(*tern.Change)            `json:"-"`
 	OnComment   func(*tern.Comment)           `json:"-"`
 	OnUncomment func(*tern.Uncomment)         `json:"-"`
@@ -311,7 +317,7 @@ type CommonWithoutActions struct {
 func (c CommonWithoutActions) common() Common {
 	return Common{
 		Props: c.Props, OnAction: c.OnAction, OnToggle: c.OnToggle,
-		OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnChange: c.OnChange,
+		OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnRange: c.OnRange, OnChange: c.OnChange,
 		OnComment: c.OnComment, OnUncomment: c.OnUncomment, OnEditing: c.OnEditing,
 		OnFocus: c.OnFocus, OnEdit: c.OnEdit, OnUndo: c.OnUndo, OnSend: c.OnSend,
 	}
@@ -335,7 +341,7 @@ func (c Common) common() Common { return c }
 func (c Common) handlers() tern.Handlers {
 	return tern.Handlers{
 		OnClick: c.OnClick, OnDblClick: c.OnDblClick, OnMenu: c.OnMenu, OnHold: c.OnHold, OnAction: c.OnAction,
-		OnToggle: c.OnToggle, OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnChange: c.OnChange,
+		OnToggle: c.OnToggle, OnSelect: c.OnSelect, OnActivate: c.OnActivate, OnRange: c.OnRange, OnChange: c.OnChange,
 		OnComment: c.OnComment, OnUncomment: c.OnUncomment, OnEditing: c.OnEditing,
 		OnFocus: c.OnFocus, OnEdit: c.OnEdit, OnUndo: c.OnUndo, OnSend: c.OnSend,
 	}

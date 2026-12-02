@@ -1141,6 +1141,10 @@ impl<M> Picker<M> {
 		items_del(Vec<String>) = "itemsDel";
 		/// What to show, in order.
 		order(Vec<OrderEntry>) = "order";
+		/// `order` is entries `at`… of a list `size` long; the rest are
+		/// placeholder rows, asked for with `range` events. Needs the terminal
+		/// feature `window`.
+		window(PickerWindow) = "window";
 		/// The selected item.
 		selected(String) = "selected";
 		/// Items marked current.

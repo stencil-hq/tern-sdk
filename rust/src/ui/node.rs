@@ -477,6 +477,17 @@ where
 	})
 }
 
+/// The handler of a `range` event (`from`, `to`).
+pub fn range_handler<M, F>(f: F) -> Handler<M>
+where
+	F: Fn(u64, u64) -> M + Send + Sync + 'static,
+{
+	Arc::new(move |e| match e {
+		Event::Range(r) => Some(f(r.from, r.to)),
+		_ => None,
+	})
+}
+
 /// The handler of a `comment` event.
 pub fn comment_handler<M, F>(f: F) -> Handler<M>
 where
@@ -824,6 +835,16 @@ macro_rules! event_methods {
 					$crate::ui::node::Trigger::Event("activate"),
 					$crate::ui::node::item_handler(f, true),
 				));
+			self
+		}
+
+		/// Maps a windowed `picker`'s `range` events (`from` inclusive, `to`
+		/// exclusive) to a message.
+		pub fn on_range(mut self, f: impl Fn(u64, u64) -> M + Send + Sync + 'static) -> Self {
+			$crate::ui::node::AsNode::as_node(&mut self)
+				.inner_mut()
+				.handlers
+				.push(($crate::ui::node::Trigger::Event("range"), $crate::ui::node::range_handler(f)));
 			self
 		}
 
