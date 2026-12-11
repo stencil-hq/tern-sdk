@@ -42,6 +42,10 @@ type SurfaceOptions struct {
 	// Chat opens with chat:true: the surface is a chat session (main a
 	// transcript, dock its composer) and its pane an agent.
 	Chat bool
+	// InPlace opens a Screen surface with inline:true: Tern draws it in
+	// place of the live inline surface and keeps that one unseen until it
+	// closes (TermFeatureInline).
+	InPlace bool
 	// Font is the regions' base face: FontSans for apps (machine strings
 	// stay mono), FontMono (the default) for terminal-like output.
 	Font Font
@@ -88,6 +92,7 @@ func (s *Session) Open(opts SurfaceOptions) (*Surface, error) {
 		Adopt:    opts.Adopt,
 		Closable: opts.Closable,
 		Chat:     opts.Chat,
+		Inline:   opts.InPlace,
 		Font:     opts.Font,
 	}
 	if opts.NoListen {

@@ -731,12 +731,15 @@ class Session:
         keep: bool = True,
         closable: bool = False,
         chat: bool = False,
+        in_place: bool = False,
         font: wire.Font | None = None,
     ) -> Surface:
         """Opens a surface (`o`); ids default to `s1`, `s2`, …. `keep` is how
         the surface closes when the session does. `closable=True` tells Tern
         closing the pane loses nothing, so it closes without asking. `chat=True`
         makes it a chat session (`main` a transcript, `dock` its composer).
+        `in_place=True` draws a screen surface in place of the live inline one,
+        which Tern keeps unseen until it closes (terminal feature `inline`).
         `font="sans"` draws the surface in the UI face (use it for apps);
         the default is the terminal's mono."""
         if id is None:
@@ -752,6 +755,7 @@ class Session:
                 adopt=adopt,
                 closable=True if closable else None,
                 chat=True if chat else None,
+                inline=True if in_place else None,
                 font=font,
             )
         )

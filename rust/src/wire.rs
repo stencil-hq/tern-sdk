@@ -314,6 +314,9 @@ pub mod feature {
 	pub const ANNOTATE: &str = "annotate";
 	/// Terminal: a `picker` honors `window` and sends `range` events.
 	pub const WINDOW: &str = "window";
+	/// Terminal: `o` takes `inline:true` on a `screen` surface to draw it in
+	/// place of the live inline surface, kept unseen until it closes.
+	pub const INLINE: &str = "inline";
 }
 
 // ---------------------------------------------------------------------------
@@ -408,6 +411,10 @@ pub struct Open {
 	/// `true`: the surface is a chat session and its pane an agent.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub chat:     Option<bool>,
+	/// `true` on a `screen` surface: draw it in place of the live inline
+	/// surface (terminal feature [`feature::INLINE`]).
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub inline:   Option<bool>,
 	/// The surface's base face (`mono` when absent).
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub font:     Option<Font>,

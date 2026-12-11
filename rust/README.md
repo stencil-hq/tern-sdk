@@ -199,6 +199,10 @@ closed by this session resumes its last sent `main` and frame sequence;
 surface is open, the pane closes without the "a program is running" prompt.
 `.chat(true)` opens a chat session: `main` is its transcript, `dock` its
 composer; Tern draws it in the user's chat style and treats the pane as an agent.
+`SurfaceOptions::screen().in_place(true)` shows another chat over your inline
+session's (`inline:true`, terminal feature `inline`): Tern draws it where the
+inline surface draws and keeps that surface unseen until it closes. Without the
+feature, show the other chat in your inline surface instead.
 Frame writes commit the sent view, sequence and queued operations only on
 success; an ack-triggered write error reaches `next`/`pump` for handling.
 Close still attempts `x`, mode reset, and tty restoration after a write error.

@@ -33,6 +33,12 @@ export interface OpenOptions {
    /** `true`: a chat session (`main` a transcript, `dock` its composer), its pane an agent. */
    readonly chat?: boolean;
    /**
+    * `true` on a `screen` surface: Tern draws it in place of the live inline
+    * surface and keeps that one unseen until it closes (`inline:true`,
+    * terminal feature `inline`).
+    */
+   readonly inPlace?: boolean;
+   /**
     * The base face: `"sans"` for apps (people text in the UI face, machine
     * strings stay mono), `"mono"` (Tern's default) for terminal-like output.
     */

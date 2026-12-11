@@ -193,6 +193,11 @@ surface is open, the pane closes without the "a program is running" prompt.
 `open({chat: true})` opens a chat session: `main` is its transcript, `dock` its
 composer; Tern draws it in the user's chat style and treats the pane as an agent.
 
+`open({mode: 'screen', inPlace: true})` shows another chat over your inline
+session's (`inline:true`, terminal feature `inline`): Tern draws it where the
+inline surface draws and keeps that surface unseen until it closes. Without the
+feature, show the other chat in your inline surface instead.
+
 `open({id, adopt: true})` reuses this session's last-sent view (without dock
 or layer) and frame sequence for a closed surface. For an unknown id, the
 first frame deletes `main` before adding the new view.

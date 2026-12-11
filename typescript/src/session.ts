@@ -274,6 +274,7 @@ export class Session implements AsyncIterable<SessionInput>, AsyncDisposable {
             ...(options.adopt ? { adopt: true } : {}),
             ...(options.closable ? { closable: true } : {}),
             ...(options.chat ? { chat: true } : {}),
+            ...(options.inPlace ? { inline: true } : {}),
             ...(options.font === undefined ? {} : { font: options.font }),
          },
       });

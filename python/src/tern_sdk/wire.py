@@ -25,7 +25,7 @@ PROGRAM_FEATURES: Final = ("edit", "undo", "send")
 """Features a program may announce in its `hello`."""
 TERMINAL_FEATURES: Final = (
     "blobs", "settle", "adopt", "dock", "reduce-motion", "aside",
-    "scroll", "styles", "flow", "font", "pace", "annotate", "window",
+    "scroll", "styles", "flow", "font", "pace", "annotate", "window", "inline",
 )  # fmt: skip
 """Features a terminal may list in its `hello` reply."""
 
@@ -257,10 +257,12 @@ def open_surface(
     adopt: bool | None = None,
     closable: bool | None = None,
     chat: bool | None = None,
+    inline: bool | None = None,
     font: Font | None = None,
 ) -> Outgoing:
     """Opens a surface (`o`). `closable=True` lets Tern close the pane without
-    asking; `chat=True` makes it a chat session; `font="sans"` sets its regions in the UI face (machine strings stay mono)."""
+    asking; `chat=True` makes it a chat session; `inline=True` draws a screen surface in place of the live inline
+    one (terminal feature `inline`); `font="sans"` sets its regions in the UI face (machine strings stay mono)."""
     body = _drop_none(
         {
             "id": id,
@@ -271,6 +273,7 @@ def open_surface(
             "adopt": adopt,
             "closable": closable,
             "chat": chat,
+            "inline": inline,
             "font": font,
         }
     )

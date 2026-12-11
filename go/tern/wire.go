@@ -164,6 +164,9 @@ const (
 	TermFeatureAnnotate = "annotate"
 	// TermFeatureWindow says a picker honors its window prop and sends range events.
 	TermFeatureWindow = "window"
+	// TermFeatureInline says a screen surface opened with inline:true draws
+	// in place of the live inline surface, kept unseen until it closes.
+	TermFeatureInline = "inline"
 )
 
 // Message verbs, program to terminal and terminal to program.
@@ -208,6 +211,7 @@ type OpenMsg struct {
 	Listen   *bool  `json:"listen,omitempty"`
 	Closable bool   `json:"closable,omitempty"`
 	Chat     bool   `json:"chat,omitempty"`
+	Inline   bool   `json:"inline,omitempty"`
 	Font     Font   `json:"font,omitempty"`
 }
 

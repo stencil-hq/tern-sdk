@@ -219,6 +219,10 @@ pub struct SurfaceOptions {
 	/// A chat session: `main` a transcript, `dock` its composer (default
 	/// `false`).
 	pub chat:     bool,
+	/// A screen surface drawn in place of the live inline surface, which
+	/// Tern keeps unseen until it closes (`inline:true`; terminal feature
+	/// [`crate::wire::feature::INLINE`]; default `false`).
+	pub in_place: bool,
 	/// The base face (default mono; `Font::Sans` for apps).
 	pub font:     Option<Font>,
 }
@@ -235,6 +239,7 @@ impl Default for SurfaceOptions {
 			keep:     true,
 			closable: false,
 			chat:     false,
+			in_place: false,
 			font:     None,
 		}
 	}
@@ -307,6 +312,13 @@ impl SurfaceOptions {
 	/// Sets whether the surface is a chat session Tern treats as an agent.
 	pub const fn chat(mut self, chat: bool) -> Self {
 		self.chat = chat;
+		self
+	}
+
+	/// Sets whether a screen surface draws in place of the live inline
+	/// surface (another chat shown over the session's, which Tern keeps).
+	pub const fn in_place(mut self, in_place: bool) -> Self {
+		self.in_place = in_place;
 		self
 	}
 
@@ -738,6 +750,7 @@ impl<M> Session<M> {
 			adopt:    options.adopt.then_some(true),
 			closable: options.closable.then_some(true),
 			chat:     options.chat.then_some(true),
+			inline:   options.in_place.then_some(true),
 			font:     options.font,
 		}))?;
 		let previous = options
