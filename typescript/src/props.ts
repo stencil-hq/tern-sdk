@@ -1199,7 +1199,15 @@ export interface ChartSeries {
 
 /** Props of `chart`. */
 export interface ChartProps {
-   readonly kind?: 'heatmap' | 'bars' | 'spark' | 'line' | 'area' | 'donut' | 'scatter' | (string & {});
+   readonly kind?:
+      | 'heatmap'
+      | 'bars'
+      | 'spark'
+      | 'line'
+      | 'area'
+      | 'donut'
+      | 'scatter'
+      | (string & {});
    readonly size?: 'sm' | 'md' | 'lg' | (string & {});
    /** The first series' color; further series without a `token` take the chart palette. */
    readonly token?: string;
@@ -1249,9 +1257,24 @@ export interface ChartProps {
    readonly cols?: readonly { readonly at: number; readonly label: string }[];
 }
 
+/** Thinking depth or mode of an effort glyph. */
+export type EffortLevel =
+   | 'auto'
+   | 'off'
+   | 'minimal'
+   | 'low'
+   | 'medium'
+   | 'high'
+   | 'xhigh'
+   | 'max'
+   | 'persistent'
+   | (string & {});
+
 /** Props of `effort`. */
 export interface EffortProps {
-   readonly level?: 'off' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | (string & {});
+   readonly level?: EffortLevel;
+   /** Selectable levels on a phone's composer chip. */
+   readonly levels?: readonly EffortLevel[];
 }
 
 /** A styled range of an editor's text (UTF-16 offsets). */

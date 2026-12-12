@@ -58,8 +58,8 @@ Size3: TypeAlias = Literal["sm", "md", "lg"]
 ChartKind: TypeAlias = Literal["heatmap", "bars", "spark", "line", "area", "donut", "scatter"]
 ChartFrontier: TypeAlias = Literal["up-left", "up-right", "down-left", "down-right"]
 """Which chart a `chart` draws."""
-EffortLevel: TypeAlias = Literal["off", "minimal", "low", "medium", "high", "xhigh", "max"]
-"""A thinking-effort rung."""
+EffortLevel: TypeAlias = Literal["auto", "off", "minimal", "low", "medium", "high", "xhigh", "max", "persistent"]
+"""A thinking depth or mode."""
 OverlaySize: TypeAlias = Literal["sm", "md", "lg", "full"]
 """An overlay's width, or a full sheet."""
 OverlayPlace: TypeAlias = Literal["center", "top", "bottom"]

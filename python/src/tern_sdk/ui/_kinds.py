@@ -922,9 +922,9 @@ def chart(
     return make("chart", own, (), common)
 
 
-def effort(level: EffortLevel, **common: Unpack[Common]) -> Node:
-    """A ring that fills by thinking-effort level."""
-    return make("effort", {"level": level}, (), common)
+def effort(level: EffortLevel, *, levels: Sequence[EffortLevel] | None = None, **common: Unpack[Common]) -> Node:
+    """Thinking glyph and, on a phone's composer chip, its selectable levels."""
+    return make("effort", {"level": level, "levels": levels}, (), common)
 
 
 # Inputs

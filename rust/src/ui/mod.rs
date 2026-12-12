@@ -1415,8 +1415,10 @@ common_kind!(
 
 impl<M> Effort<M> {
 	props! {
-		/// The rung.
+		/// Current thinking depth or mode.
 		level(EffortLevel) = "level";
+		/// Selectable levels on a phone's composer chip.
+		levels(Vec<EffortLevel>) = "levels";
 	}
 }
 

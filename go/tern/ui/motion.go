@@ -345,22 +345,26 @@ func (c Chart) Node() tern.Node {
 // Effort is a thinking-effort glyph (kind effort).
 type Effort struct {
 	Common
-	// Level is the rung.
+	// Level is the current thinking depth or mode.
 	Level EffortLevel `json:"level,omitzero"`
+	// Levels lists the choices on a phone's composer chip.
+	Levels []EffortLevel `json:"levels,omitzero"`
 }
 
-// EffortLevel is a thinking-effort rung.
+// EffortLevel is a thinking depth or mode.
 type EffortLevel string
 
 // Effort levels.
 const (
-	EffortOff     EffortLevel = "off"
-	EffortMinimal EffortLevel = "minimal"
-	EffortLow     EffortLevel = "low"
-	EffortMedium  EffortLevel = "medium"
-	EffortHigh    EffortLevel = "high"
-	EffortXHigh   EffortLevel = "xhigh"
-	EffortMax     EffortLevel = "max"
+	EffortAuto       EffortLevel = "auto"
+	EffortOff        EffortLevel = "off"
+	EffortMinimal    EffortLevel = "minimal"
+	EffortLow        EffortLevel = "low"
+	EffortMedium     EffortLevel = "medium"
+	EffortHigh       EffortLevel = "high"
+	EffortXHigh      EffortLevel = "xhigh"
+	EffortMax        EffortLevel = "max"
+	EffortPersistent EffortLevel = "persistent"
 )
 
 // Node builds the effort.

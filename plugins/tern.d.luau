@@ -16,7 +16,7 @@
 export type Context = "host" | "window"
 
 --- Level of a toast in Tern's windows.
-export type ToastLevel = "success" | "info" | "error"
+export type ToastLevel = "success" | "info" | "warning" | "error"
 
 --- Where a file or block opens relative to the focused pane. `"over"` takes the focused (or
 --- target) pane's slot, parking that pane until the new block closes, then puts it back there.

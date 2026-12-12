@@ -1,0 +1,7 @@
+schema = 1
+id = "zed-syntax"
+name = "Zed Syntax"
+version = "0.1.0"
+description = "Highlights .zed files and zed code blocks."
+icon = "code"
+syntaxes = ["syntaxes/zed.sublime-syntax"]
