@@ -6,10 +6,11 @@
 -- running past the threshold on this host, in every window attached to it.
 
 local common = require("./common")
-local ui = tern.ui
 
 local DEFAULT_THRESHOLD_MS = 15000
 local STEP_MS = 5000
+-- The scrubber's far end.
+local MAX_THRESHOLD_MS = 600000
 local KEEP = 50
 local HOME = tern.getenv("HOME")
 
@@ -32,7 +33,6 @@ type Run = {
 -- An open Slow Commands block.
 type Open = {
 	cx: BlockCx,
-	since: number,
 }
 
 type State = {
@@ -62,24 +62,8 @@ local function cwd_of(pane: number): string?
 	return nil
 end
 
--- Drops blocks whose pane is gone. A block registers in `init`, which can
--- run before the daemon lists its pane, so young entries are kept.
-local function prune()
-	local live: { [number]: boolean } = {}
-	for _, info in tern.pane.list() do
-		live[info.pane] = true
-	end
-	local now = tern.now()
-	for pane, open in blocks do
-		if not live[pane] and now - open.since > 2000 then
-			blocks[pane] = nil
-		end
-	end
-end
-
--- Re-renders every open block.
+-- Unmount unregisters the exact pane before the service releases its context.
 local function refresh()
-	prune()
 	for _, open in blocks do
 		open.cx:render()
 	end
@@ -189,16 +173,7 @@ tern.on("pane_exited", function(ev: PaneExitedEvent, _cx: EffectCx)
 	schedule()
 end)
 
--- Block views.
-
-local function badge(text: string, tone: string, action: string): Node
-	local node = ui.badge(text, tone)
-	local props: { [string]: any } = node.p or {}
-	props.actions = { click = action }
-	node.p = props
-	return node
-end
-
+-- Display strings requiring the host's local clock and filesystem conventions.
 local function when(at: number): string
 	if os.date("%Y-%m-%d", at) == os.date("%Y-%m-%d") then
 		return os.date("%H:%M", at)
@@ -206,85 +181,43 @@ local function when(at: number): string
 	return os.date("%b %d %H:%M", at)
 end
 
-local function running_view(): Node?
+local function model(state: State)
 	local now = tern.now()
-	local runs: { Run } = {}
+	local runs = {}
 	for _, run in running do
-		-- Under a second is noise; interactive programs aren't waits.
 		if now - run.started >= 1000 and not common.interactive(run.line) then
 			table.insert(runs, run)
 		end
 	end
-	if #runs == 0 then
-		return nil
-	end
-	table.sort(runs, function(a: Run, b: Run)
-		return a.started < b.started
-	end)
-	local rows = {}
+	table.sort(runs, function(a: Run, b: Run) return a.started < b.started end)
+	local active = {}
 	for _, run in runs do
-		table.insert(rows, {
-			{ ui.span(run.line, "mono") },
-			{ ui.span(if run.cwd then common.tilde(run.cwd, HOME) else "", "muted") },
-			{ ui.span(common.duration(now - run.started), "num accent") },
-		})
+		table.insert(active, {run.line, if run.cwd then common.tilde(run.cwd, HOME) else "", common.duration(now-run.started)})
 	end
-	local cols: { Col } = {
-		{ id = "command", head = "Command", grow = 1 },
-		{ id = "cwd", head = "Directory", truncate = "start", priority = -1 },
-		{ id = "elapsed", head = "Running", align = "end" },
-	}
-	return ui.section("Running now", { ui.table(cols, rows) })
-end
-
-local function history_view(state: State): Node
-	if #slow == 0 then
-		return ui.text({
-			ui.span(string.format("No command has taken %s or longer yet.", common.duration(threshold())), "muted"),
-		})
-	end
-	local rows = {}
+	state.selected = math.clamp(state.selected, 1, math.max(1,#slow))
+	local history, took = {}, {}
 	for i, record in slow do
-		local mark = if i == state.selected then ui.span("›", "accent strong") else ""
-		local status = if record.status == 0
-			then ui.span("ok", "success")
-			else ui.span(string.format("exit %d", record.status), "error")
-		table.insert(rows, {
-			{ mark },
-			{ ui.span(record.line, if i == state.selected then "mono strong" else "mono") },
-			{ ui.span(if record.cwd then common.tilde(record.cwd, HOME) else "", "muted") },
-			{ ui.span(common.duration(record.took_ms), "num") },
-			{ status },
-			{ ui.span(when(record.at), "muted num") },
+		table.insert(took, record.took_ms)
+		table.insert(history, {
+			if i == state.selected then "›" else "",
+			record.line,
+			if record.cwd then common.tilde(record.cwd, HOME) else "",
+			common.duration(record.took_ms),
+			if record.status == 0 then "ok" else string.format("exit %d", record.status),
+			when(record.at),
 		})
 	end
-	local cols: { Col } = {
-		{ id = "mark", head = "" },
-		{ id = "command", head = "Command", grow = 1 },
-		{ id = "cwd", head = "Directory", truncate = "start", priority = -1 },
-		{ id = "took", head = "Took", align = "end" },
-		{ id = "status", head = "Status" },
-		{ id = "when", head = "When", align = "end", priority = -2 },
+	local selected = slow[state.selected]
+	return {
+		active = active, history = history, threshold = common.duration(threshold()),
+		-- The chart's bars and the scrubber's position.
+		took = took, selected = state.selected, thresholdMs = threshold(),
+		nativeLeaves = {
+			command = if selected and #selected.line <= 262144 then { kind = "code", lang = "sh", text = selected.line } else nil,
+			-- No pane id or shell access. Tern's picker grants exactly the terminal the user shares.
+			output = { kind = "terminal" },
+		},
 	}
-	return ui.table(cols, rows)
-end
-
-local function dock(): Node
-	return ui.row({
-		ui.text({
-			ui.span("↑↓", "strong"),
-			ui.span(" select  ", "muted"),
-			ui.span("⏎", "strong"),
-			ui.span(" copy  ", "muted"),
-			ui.span("c", "strong"),
-			ui.span(" clear  ", "muted"),
-			ui.span("+ −", "strong"),
-			ui.span(string.format(" threshold %s", common.duration(threshold())), "muted"),
-		}),
-		-- Not "copy": that is Tern's own action and would copy the badge's text.
-		badge("Copy", "accent", "copy_line"),
-		badge("Clear", "muted", "clear"),
-	})
 end
 
 local function copy(state: State, cx: BlockCx)
@@ -302,9 +235,8 @@ local function clear(state: State)
 	refresh()
 end
 
-local function nudge(delta: number)
-	local value = math.max(STEP_MS, threshold() + delta)
-	tern.kv.set("threshold_ms", value)
+local function set_threshold(value: number)
+	tern.kv.set("threshold_ms", math.clamp(math.round(value), STEP_MS, MAX_THRESHOLD_MS))
 	refresh()
 	-- The widget counts against the new threshold, now and as runs reach it.
 	for pane, run in running do
@@ -313,24 +245,22 @@ local function nudge(delta: number)
 	tern.chrome.refresh()
 end
 
+local function nudge(delta: number)
+	set_threshold(threshold() + delta)
+end
+
 tern.block.define("slow", {
 	init = function(cx: BlockCx, _args: { string }, _saved: any): State
-		blocks[cx.pane] = { cx = cx, since = tern.now() }
+		blocks[cx.pane] = { cx = cx }
 		schedule()
 		return { selected = 1 }
 	end,
 	title = function(_state: State): string?
 		return if #slow > 0 then string.format("Slow Commands (%d)", #slow) else "Slow Commands"
 	end,
-	view = function(state: State, _cx: BlockCx): BlockView
-		state.selected = math.clamp(state.selected, 1, math.max(1, #slow))
-		local parts: { Node } = {}
-		local now = running_view()
-		if now then
-			table.insert(parts, now)
-		end
-		table.insert(parts, history_view(state))
-		return { main = ui.col(parts), dock = dock() }
+	model = model,
+	unmount = function(_state: State, cx: BlockCx)
+		blocks[cx.pane] = nil
 	end,
 	key = function(state: State, key: Key, cx: BlockCx): boolean?
 		local press = key.text or key.name
@@ -352,13 +282,25 @@ tern.block.define("slow", {
 		return true
 	end,
 	event = function(state: State, ev: UiEvent, cx: BlockCx)
-		if ev.ev ~= "action" then
-			return
-		end
-		if ev.act == "copy_line" then
-			copy(state, cx)
-		elseif ev.act == "clear" then
-			clear(state)
+		if ev.ev == "click" then
+			if ev.key == "copy" then copy(state,cx) elseif ev.key == "clear" then clear(state) end
+		elseif ev.ev == "select" then
+			-- A bar of the chart, by history index.
+			local i = tonumber(ev.value)
+			if i and slow[i] then
+				state.selected = i
+			end
+		elseif ev.ev == "threshold" then
+			local ms = tonumber(ev.value)
+			if ms then set_threshold(ms) end
+		elseif ev.ev == "shortcut" then
+			local action = ev.value
+			if action == "prev" then state.selected = math.max(1,state.selected-1)
+			elseif action == "next" then state.selected = math.min(math.max(1,#slow),state.selected+1)
+			elseif action == "copy" then copy(state,cx)
+			elseif action == "clear" then clear(state)
+			elseif action == "more" then nudge(STEP_MS)
+			elseif action == "less" then nudge(-STEP_MS) end
 		end
 	end,
 })

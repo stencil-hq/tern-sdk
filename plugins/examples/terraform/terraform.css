@@ -32,5 +32,4 @@
 /* A click copies the address: say so on hover. */
 .sf-block[data-role='lens.plugin.terraform.plan'] .sf-text[data-role^='terraform.']:hover {
 	background: rgb(from var(--tc) r g b/12%);
-	box-shadow: inset 2px 0 0 var(--tc);
 }

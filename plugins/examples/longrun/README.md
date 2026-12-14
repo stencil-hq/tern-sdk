@@ -8,7 +8,11 @@ command joins a history of the last 50 slow commands.
 - **Slow Commands block**: the commands running now with live elapsed
   times, then the history (command, directory, duration, status, when).
   `↑`/`↓` (or `j`/`k`) select, `Enter` copies the command line, `c` clears
-  the history, `+`/`-` move the threshold by 5 seconds.
+  the history, `+`/`-` move the threshold by 5 seconds. A bar chart of the
+  durations sits above the history: hover a bar to read its command, click
+  it to select it. Drag the scrubber in the footer to set the threshold
+  from 5 seconds to 10 minutes. Copy and Clear also list in the command
+  palette while the block has focus.
 - **Show slow commands**: a palette command, bound to `cmd+alt+shift+l`
   (`ctrl+alt+shift+l` off macOS), that focuses the block or opens it in a
   new tab.

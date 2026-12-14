@@ -45,7 +45,7 @@ ButtonSize: TypeAlias = Literal["sm", "md"]
 """A button's height: md 28px for bars and heads, sm 22px inline."""
 TabsVariant: TypeAlias = Literal["underline", "segmented"]
 """A tab strip's look."""
-SpinnerStyle: TypeAlias = Literal["braille", "dots", "starburst", "orbit"]
+SpinnerStyle: TypeAlias = Literal["braille", "dots", "starburst", "orbit", "mark"]
 """A spinner's indicator."""
 ShimmerMode: TypeAlias = Literal["classic", "kitt"]
 """A shimmer's sweep."""

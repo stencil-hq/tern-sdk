@@ -414,7 +414,7 @@
 		display: flex;
 		gap: 10px;
 	}
-	& .qs .sf-input {
+	& .qs input {
 		width: 200px;
 	}
 
@@ -727,7 +727,7 @@
 		border-color: #3c7fb1;
 		background: linear-gradient(to bottom, #eaf6fd 0%, #d9f0fc 50%, #bee6fd 100%);
 	}
-	& .sf-input, & .sf-editor {
+	& input, & textarea {
 		font: 13px Verdana, Geneva, Tahoma, sans-serif;
 		color: #000000;
 		background: #ffffff;
@@ -739,20 +739,17 @@
 		height: auto;
 		min-height: 0;
 	}
-	& .sf-input.focused, & .sf-editor.focused {
+	& input:focus, & textarea:focus {
 		background: #ffffff;
 		box-shadow: none;
 		outline: none;
 		border-color: #4f7fb5;
 	}
-	& .sf-caret {
-		background: #000000;
-	}
-	& .sf-input {
+	& input {
 		width: 250px;
 		text-align: left;
 	}
-	& .sf-editor {
+	& textarea {
 		text-align: left;
 		min-height: 180px;
 		white-space: pre-wrap;
@@ -943,7 +940,7 @@
 		flex-direction: column;
 		gap: 2px;
 	}
-	& .controlbar .sf-editor {
+	& .controlbar textarea {
 		width: 100%;
 	}
 	& .toolbar {

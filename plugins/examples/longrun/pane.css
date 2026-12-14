@@ -1,0 +1,22 @@
+.longrun-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--t1);
+  background: var(--panel);
+  > div { flex: 1; overflow: auto; padding: 12px; }
+  h2 { font-size: 13px; font-weight: 600; }
+  table { width: 100%; }
+  td, th { text-align: left; padding: 3px 6px; }
+  th, footer span { color: var(--t3); }
+  tr.selected { background: var(--sel-bg); }
+  .ok { color: var(--ok); }
+  .failed { color: var(--bad); }
+  footer { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--l2); }
+  footer span { flex: 1; }
+  /* Drawn in CSS px at these sizes (ui.luau). */
+  .longrun-chart { width: 320px; height: 48px; margin: 4px 0 12px; }
+  .longrun-chart[data-hit] { cursor: pointer; }
+  .longrun-scrub { width: 240px; height: 20px; flex: none; cursor: ew-resize; touch-action: none; }
+}

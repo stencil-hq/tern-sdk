@@ -20,6 +20,7 @@ const (
 	SpinnerDots      SpinnerStyle = "dots"
 	SpinnerStarburst SpinnerStyle = "starburst"
 	SpinnerOrbit     SpinnerStyle = "orbit"
+	SpinnerMark      SpinnerStyle = "mark"
 )
 
 // Node builds the spinner.

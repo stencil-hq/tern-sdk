@@ -45,9 +45,6 @@ local PAGES: { [string]: (any) -> any } = {
 	redirect = Misc.redirect,
 }
 
--- Multi-line fields; the rest are one line.
-local MULTILINE = { qr = true, nt_body = true, rp_body = true }
-
 -- The form each field submits with Enter (⌘Enter in a multi-line one).
 local FORM_OF = {
 	qs = "qs", fs = "fs", ts = "ts", kw = "search", su = "search",
@@ -379,6 +376,12 @@ local function event(state: any, ev: UiEvent, cx: BlockCx)
 		end
 		return
 	elseif ev.ev == "change" then
+		local name = ev.id and Field.name_of(ev.id)
+		if name and state.f[name] and type(ev.value) == "string" then
+			state.f[name].t = ev.value
+			state.f[name].c = ev.caret or #ev.value
+			return
+		end
 		local form = state.form
 		if ev.name == "exact" or ev.name == "qrquote" then
 			form[ev.name] = ev.checked == true
@@ -390,6 +393,16 @@ local function event(state: any, ev: UiEvent, cx: BlockCx)
 		return
 	end
 	local act, value = ev.act, ev.value or ""
+	local name = ev.id and Field.name_of(ev.id)
+	if name and act == "submit" then
+		state.f[name].t = value
+		submit(state, FORM_OF[name])
+		return
+	elseif name and act == "escape" then
+		focus(state,nil)
+		state.menu = nil
+		return
+	end
 	if act == "noop" then
 		return
 	elseif act == "go" then
@@ -618,12 +631,7 @@ local function key(state: any, k: Key, _cx: BlockCx): boolean
 		focus(state, nil)
 		return true
 	end
-	local outcome = Field.key(f, k, MULTILINE[name] == true)
-	if outcome == "submit" then
-		submit(state, FORM_OF[name])
-		return true
-	end
-	return outcome == "edit"
+	return false
 end
 
 local function view(state: any, cx: BlockCx): BlockView

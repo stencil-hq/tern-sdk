@@ -4,8 +4,17 @@ name = "Long-Running Commands"
 version = "0.1.0"
 description = "Toasts when a slow command finishes, lists recent slow commands and counts the running ones in a widget."
 icon = "clock"
-host = "host.luau"
+service = "host.luau"
+# The window half shares a terminal with the pane (`cx.cap:embed`).
+capabilities = ["terminal.embed"]
 window = "window.luau"
+
+# The pane's UI: its styles confined to its mounts, and a terminal mirror
+# the user picks.
+[ui.main]
+entry = "ui.luau"
+styles = ["pane.css"]
+capabilities = ["terminal.embed"]
 
 [[blocks]]
 id = "slow"

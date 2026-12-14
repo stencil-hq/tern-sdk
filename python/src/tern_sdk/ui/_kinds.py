@@ -1351,7 +1351,7 @@ def shell(
     Variable values appear at row.annotations beside their latest setter;
     watches is canonical state, never a separate strip. Replay moves notes
     between setters; split original source is unannotated.
-    Normal UI is one Raw/Pseudo switch plus a menu on the first code line;
+    Normal UI is one Raw/Pseudo switch on the first code line;
     replay exists only with inspector=True. There is no visible event
     counter. preview={"lines": n} clamps the command to n drawn lines under
     a "N more lines" button while folded (never in the inspector).
@@ -1360,8 +1360,8 @@ def shell(
     live_origin is true only when the mount observed actual execution,
     never when loading historical transcripts.
     Native controls send action with act='shell-viz', the shell node id,
-    and an encoded value (view:pseudo, layer:inline, split, play, pause,
-    step, reset, live, speed:2, seek:42, select:0:0:31, expand:0:0:31, inspect).
+    and an encoded value (view:pseudo, play, pause, step, reset, live,
+    speed:2, seek:42, select:0:0:31, expand:0:0:31).
     Source ranges are outer-script UTF-16 offsets and node keys are opaque.
     Syntax and execution history remain owned by the producer."""
     return make("shell", {"presentation": presentation, "inspector": inspector, "replayEpoch": replay_epoch, "liveOrigin": live_origin, "cwd": cwd, "lang": lang, "preview": preview}, (), common)

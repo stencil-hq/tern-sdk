@@ -2911,10 +2911,9 @@ impl<M> Shell<M> {
 /// unit announcements and leaves uncompiled gaps as verbatim source.
 /// Variable values render from `row.annotations` at their latest setter;
 /// top-level `watches` is state data, never a separately rendered strip.
-/// Control values include `view:pseudo`, `layer:inline`, `split`, `inspect`,
-/// `play`, `pause`, `step`, `reset`, `live`, `speed:2`, `seek:42`,
-/// `select:0:0:31` and `expand:0:0:31`; node identities are opaque native
-/// strings.
+/// Control values include `view:pseudo`, `play`, `pause`, `step`, `reset`,
+/// `live`, `speed:2`, `seek:42`, `select:0:0:31` and `expand:0:0:31`; node
+/// identities are opaque native strings.
 pub fn shell<M>(presentation: serde_json::Value) -> Shell<M> {
 	new::<M, Shell<M>>("shell").presentation(presentation)
 }

@@ -1087,7 +1087,7 @@ export interface PickerProps {
 
 /** Props of `spinner`. */
 export interface SpinnerProps {
-   readonly style?: 'braille' | 'dots' | 'starburst' | 'orbit' | (string & {});
+   readonly style?: 'braille' | 'dots' | 'starburst' | 'orbit' | 'mark' | (string & {});
    readonly label?: Spans;
 }
 
@@ -2279,8 +2279,8 @@ export interface ShellVizWatch {
 }
 /** Canonical semantic presentation shared by native and ANSI renderers.
  * Native controls emit action {id: shellId, act: 'shell-viz', value}.
- * Values: view:<view>, layer:<layer>, split, inspect, play, pause, step,
- * reset, live, speed:<factor>, seek:<record>, select:<node>, expand:<node>.
+ * Values: view:<view>, play, pause, step, reset, live, speed:<factor>,
+ * seek:<record>, select:<node>, expand:<node>.
  * The host updates preferences and resends this presentation. */
 export interface ShellVizPresentation {
    readonly preferences: ShellVizPreferences;
