@@ -1,0 +1,8 @@
+[manifest]
+name = "تمرير الكلمة"
+description = "عند تمرير المؤشر فوق كلمة في محرر الملفات، يعرض أين يستخدمها الملف أيضًا."
+
+[hover]
+uses = "{count, plural, zero {لا استخدامات} one {استخدام واحد} two {استخدامان} few {# استخدامات} many {# استخدامًا} other {# استخدام}} في هذا الملف"
+lines = "{count, plural, one {السطر {lines}} other {الأسطر {lines}}}"
+more = "و{count} أخرى"

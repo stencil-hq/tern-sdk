@@ -95,12 +95,15 @@ export type PaneUI = {
 	--- grip reports `{ev="resize", value=fraction}` on release; restating the basis it started from
 	--- moves it back. Changing the slots or axis needs a remount (remove and recreate the node).
 	split: (key:string,first:string,grip:string,second:string,basisPoints:number,column:boolean)->(),
-	--- A press arms; past `threshold` px (default 4) along `axis` the node drags (class `dragging`,
-	--- `--drag-x`/`--drag-y` offsets) and its click is cancelled. Release over a `drop`-bound zone of
-	--- this instance sends that zone `drop` with value `payload.."\t"..index.."\t"..beforeKey`
-	--- (index among its keyed children, or the dataset index in a virtual list; beforeKey "" = end).
-	--- The zone shows `drop-over`, the slot's next child `drop-before` (or the zone `drop-end`), and
-	--- the scroller under the pointer autoscrolls near its edges. Escape cancels.
+	--- A press arms (not one in a text field inside the node); past `threshold` px (default 4) along
+	--- `axis` the node drags (class `dragging`, `--drag-x`/`--drag-y` offsets), its click is
+	--- cancelled and no text gets selected. Release over a `drop`-bound zone of this instance sends
+	--- that zone `drop` with value `payload.."\t"..index.."\t"..beforeKey` (index among its keyed
+	--- children, or the dataset index in a virtual list; beforeKey "" = end). A zone with a
+	--- `data-drop-accept` attribute takes only payloads starting with one of its space-separated
+	--- prefixes. Slots run left to right for `x`, top to bottom for `y`, and for `both` as the
+	--- node's siblings sit. The zone shows `drop-over`, the slot's next child `drop-before` (or the
+	--- zone `drop-end`), and the scroller under the pointer autoscrolls near its edges. Escape cancels.
 	drag: (key:string,payload:string,opts:{threshold:number?,axis:("both"|"x"|"y")?}?)->(),
 	--- Swipe actions by direction; only directions with an action are claimed, so taps and scrolling
 	--- elsewhere stay normal. The node follows natively (`swiping`, `swipe-<dir>`, `swipe-armed`,
@@ -229,6 +232,14 @@ export type PaneEvent = {
 	--- Wheel delta, or a scroll's offset.
 	dx: number,
 	dy: number,
+	--- `scroll`: the offset (as `dx`/`dy`), the visible box and the scrolled content, in CSS px;
+	--- `scrollHeight - clientHeight - scrollTop` is what is left below.
+	scrollLeft: number?,
+	scrollTop: number?,
+	clientWidth: number?,
+	clientHeight: number?,
+	scrollWidth: number?,
+	scrollHeight: number?,
 	--- A text field's selection, as byte offsets.
 	anchor: number?,
 	caret: number?,
@@ -522,7 +533,7 @@ export type Col = {
 	grow: number?,
 	--- Where cells that don't fit are cut (default `"end"`).
 	truncate: Truncate?,
-	--- Cells in the mono face, for machine strings (ids, hashes, sizes) in a sans surface.
+	--- Cells as identifiers, for machine strings (ids, hashes, sizes): tabular figures in the region's face.
 	mono: boolean?,
 }
 
@@ -615,10 +626,11 @@ export type TableOpts = {
 	empty: Spans?,
 }
 
---- Options of `tern.ui.md`: how its code blocks run and show their heads.
+--- Options of `tern.ui.md`: where its relative paths start, how its code blocks run and show their heads.
 export type MdOpts = {
-	--- The folder a shell code block's Run runs in: `~` the home, a relative path under the pane's folder
-	--- (default the pane's). Run reports a path that is no folder.
+	--- The text's folder (default the pane's): relative images, path links and path spans resolve against it,
+	--- and a shell code block's Run runs in it. `~` is the home, a relative path is under the pane's folder.
+	--- Run reports a path that is no folder.
 	cwd: string?,
 	--- `false`: shell code blocks offer no Run (for text the plugin does not trust).
 	run: boolean?,
@@ -756,11 +768,12 @@ export type Columns = {
 }
 
 --- An event from a node of a block or lens view (`{ev = "action", act = …, …}`). Blocks get only
---- action/select/activate/change/toggle/focus/edit/undo, and `send` (`id`, `text`: a prompt Tern submits into editor
+--- action/select/activate/change/toggle/focus/edit/undo/scroll, and `send` (`id`, `text`: a prompt Tern submits into editor
 --- `id`) once they list the "send" feature; lens events are not filtered. An action name containing
 --- `=` is split into `act` and `value`; `mods` lists `shift`/`ctrl`/`alt`/`meta`, present only when a modifier was
 --- held. `change` comes from a clicked `tern.ui.el` checkbox/radio (`id`, `name`, `value`, `checked`)
---- or a native text field (`id`, `value`, `caret`, `anchor` as byte offsets). A drag in a
+--- or a native text field (`id`, `value`, `caret`, `anchor` as byte offsets). `scroll` comes from a `scroll` node with
+--- `report = true` once its view rests: `value = {top, left, view = {w, h}, content = {w, h}}` in CSS px. A drag in a
 --- `drag` container or onto a `drop` node arrives as one `action` on the release (see `Node.p`).
 export type UiEvent = {
 	--- Event name.
@@ -846,8 +859,9 @@ export type BlockDef<S> = {
 	--- agent: it wears the Agent chip, and the Agents widget, `cx.agents` and Carly reach it.
 	chat: boolean?,
 	--- The face of the block's surface (the `o` `font`): "sans" sets people's text (labels, heads, kv, lists, tables)
-	--- in the UI face on 18px lines while machine strings (`mono`/`code`/`num`/`path`/`key` spans) and kinds (code,
-	--- diff, editor, json, …) stay mono; "mono" (the default) keeps the terminal's face throughout.
+	--- in the UI face on 18px lines, `mono`/`num`/`path`/`key` spans included (`mono` and `num` with tabular figures),
+	--- while `code` spans and kinds (code, diff, editor, json, …) stay mono; "mono" (the default) keeps the terminal's
+	--- face throughout.
 	font: ("sans" | "mono")?,
 	--- Called when the pane resizes to `cols` × `rows` cells, then the block renders and saves; without it the block
 	--- still re-renders (no save), with `cx.cols`/`cx.rows` updated.
@@ -1377,7 +1391,7 @@ declare extern type SettingsCx with
 	function list(self, prefix: string?): {[string]: any}
 	--- Describes type, enum spellings, clamp range, default and existing preference documentation.
 	function describe(self, key: string): SettingDescription
-	--- Lists installed theme names; set theme_dark/theme_light to pin, nil to follow omp.
+	--- Lists installed theme ids; set theme_dark/theme_light to one to pin it (its dark or light look), nil to follow omp.
 	function themes(self): {string}
 	--- Lists the user's overrides (effective bindings are cx.actions:keys()).
 	function keybinds(self): {[string]: string | {string}}
@@ -1661,6 +1675,41 @@ export type WidgetActionEvent = {
 	act: string,
 	--- Host only: the key of the window it came from, when known.
 	window: string?,
+}
+
+--- A zero-based position as language servers count it: `character` counts UTF-16 code units.
+export type EditorPosition = { line: number, character: number }
+
+--- Window only: the pointer rests on a word in a native file editor (`tern.on("editor_hover", …)`), or the Hover
+--- command runs at the caret. Every plugin's handlers hear it; the first `ev:reply` fills the hover card, in place of
+--- the language server's. Answer later (after `tern.process.run`, a timer or a `cx` call) while the hover is current:
+--- it ends when the pointer leaves the word, the text changes or the pane closes.
+export type EditorHover = {
+	--- The file pane.
+	pane: number,
+	--- The file's host name.
+	host: string,
+	--- The file's path, absolute on its host.
+	path: string,
+	--- The file's `file://` URI.
+	uri: string,
+	--- Its language server language id (`"rust"`, `"swift"`), when Tern knows one.
+	language: string?,
+	--- The text version the position belongs to.
+	revision: number,
+	--- The byte offset under the pointer, from 0.
+	byte: number,
+	--- The word under the pointer (letters, digits and `_`).
+	word: string,
+	--- Where the pointer rests.
+	position: EditorPosition,
+	--- The word's start and end on its line.
+	range: { start: EditorPosition, ["end"]: EditorPosition },
+	--- The editor's whole text, unsaved changes included; nil once the text changed.
+	read: (self: EditorHover) -> string?,
+	--- Shows `markdown` in the hover card, anchored to the word; false when the hover ended, another reply came
+	--- first or `markdown` is blank.
+	reply: (self: EditorHover, markdown: string) -> boolean,
 }
 
 --- Window only: the Files pane as a `tern.files.button` handler sees it.
@@ -1967,7 +2016,8 @@ declare extern type BlockCx extends EffectCx with
 	function save(self): ()
 	--- Ends the block with exit `code`.
 	function exit(self, code: number): ()
-	--- Sends raw TSP frame ops.
+	--- Sends raw TSP frame ops. `{ "focus", id }` gives an `editor` or `input` the caret; `{ "focus", tern.json.null }`
+	--- (or a node of another kind) leaves no field focused and ends the user's typing: a touch keyboard goes down.
 	function frame(self, ops: { any }): ()
 	--- Stores `bytes` of type `mime` (`"image/png"`); returns the blob id for an `image` node's `blob` prop.
 	function blob(self, bytes: string, mime: string): string
@@ -2313,6 +2363,8 @@ declare extern type SessionCx with
 	function focused(self): number?
 	--- Pane id for `spec`: an id, `"@focused"`, a title or a program.
 	function resolve(self, spec: string): number?
+	--- Clears the pane's alert (its inbox entry and tab mark) without moving the focus; true when it had one.
+	function clear_alert(self, pane: number | string): boolean
 	--- Native and Ready plugin block types on this window's current host.
 	function block_types(self): { BlockTypeInfo }
 	--- Desktop: waits for the pane's shell command to finish (OSC 133), or the deadline; returns its output text.
@@ -2326,7 +2378,7 @@ declare extern type LayoutCx with
 	function new_tab(self, launch: Launch?, reveal: Reveal?): number?
 	--- Splits target; the default gives its tab's focus to the new pane without switching tabs.
 	function split(self, target: number, dir: Dir, launch: Launch?, reveal: Reveal?): number?
-	--- Focuses a pane in this window.
+	--- Focuses a pane in this window and clears its alert (inbox entry and tab mark).
 	function focus(self, pane: number): ()
 	--- Closes a pane through the raw session operation; no confirmation guard and no return.
 	function close(self, pane: number): ()
@@ -2498,6 +2550,12 @@ declare extern type WindowCx with
 	function prompt(self, opts: PromptOptions?): Awaitable<string?>
 	--- Shows a toast; `sub` is a secondary line.
 	function toast(self, level: ToastLevel, text: string, sub: string?): ()
+	--- Plugins only: posts a system notification under Tern's name while Tern is not the active app; true when it
+	--- posted, false while Tern is active (toast instead). A click brings Tern forward on `pane` and delivers
+	--- `notification_action` (NotificationActionEvent) to this plugin.
+	function notify(self, opts: NotifyOptions): boolean
+	--- Plugins only: takes back this plugin's notification `id` (default `""`), shown or not.
+	function remove_notification(self, id: string?): ()
 	--- Copies `text` to the clipboard.
 	function copy(self, text: string): ()
 	--- This window's key, as `tern … --window KEY` takes it and `tern inspect` lists it (`""` for the first
@@ -2518,6 +2576,28 @@ export type PickItem = {
 	--- Shows a check: the current choice.
 	current: boolean?,
 	[string]: any,
+}
+
+--- Window only: what `cx:notify` posts.
+export type NotifyOptions = {
+	--- The bold first line (required).
+	title: string,
+	--- The text below it.
+	body: string?,
+	--- The plugin's own id for it (default `""`): a newer one with the same id replaces it.
+	id: string?,
+	--- `false` posts it without a sound.
+	sound: boolean?,
+	--- A block (usually one of this plugin's) a click brings Tern forward on.
+	pane: number?,
+}
+
+--- Window only: a click on one of this plugin's notifications (`tern.on("notification_action", …)`).
+export type NotificationActionEvent = {
+	--- The `id` it was posted with (`""` without one).
+	id: string,
+	--- The block Tern came forward on; nil when it named none or the block closed.
+	pane: number?,
 }
 
 --- Window only: what `cx:pick` asks.
@@ -2910,12 +2990,15 @@ declare tern: {
 	--- for `focus`, `pane_created`, `pane_closed`, `tab_created`, `tab_closed`, `command_started`, `command_finished`, `cwd`,
 	--- `title`, `agent_finished`, `agent_state` (AgentStateEvent), `float_moved` (FloatMovedEvent), `session_ended`
 	--- (SessionEndedEvent), `budget` (BudgetEvent), `canvas_action(ev: CanvasAction, cx) -> boolean?` (truthy
-	--- consumes the owner's click), `canvas_resized` (CanvasResized; every owner handler runs) and
-	--- `widget_action(ev: WidgetActionEvent, cx) -> boolean?` (truthy takes the click; none toasts).
+	--- consumes the owner's click), `canvas_resized` (CanvasResized; every owner handler runs),
+	--- `widget_action(ev: WidgetActionEvent, cx) -> boolean?` (truthy takes the click; none toasts) and
+	--- `notification_action` (NotificationActionEvent; a click on one of this plugin's `cx:notify` notifications) and
+	--- `editor_hover(ev: EditorHover, cx)` (a file editor's pointer rests on a word; `ev:reply` fills its hover card).
 	--- `window_start` runs once per plugin per window. The `spawn` and `reopen` waits (50 ms) count from when the
 	--- request is queued.
 	on: ((name: "locale", fn: (ev: LocaleEvent, cx: WindowCx) -> ()) -> ())
 		& ((name: "locale", fn: (ev: LocaleEvent) -> ()) -> ())
+		& ((name: "editor_hover", fn: (ev: EditorHover, cx: WindowCx) -> ()) -> ())
 		& ((name: string, fn: (...any) -> ...any) -> ()),
 
 	--- Window only: adds a palette command, also bindable as action `plugin.<plugin>.<id>`.

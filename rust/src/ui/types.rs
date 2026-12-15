@@ -1804,8 +1804,8 @@ pub struct Actions {
 	/// lists them; the desktop ignores them.
 	#[serde(skip_serializing_if = "Vec::is_empty")]
 	pub hold:     Vec<MenuEntry>,
-	/// The action a press starting outside the node (and outside the dock's
-	/// composer) runs, on every such press.
+	/// Runs on a press outside the node and the dock composer. Inputs and
+	/// editors run it on a completed outside click, including in the composer.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub outside:  Option<String>,
 	/// The actions throwing the node toward each side runs: the pointer

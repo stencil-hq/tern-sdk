@@ -1,0 +1,7 @@
+schema = 1
+id = "word-hover"
+name = "Word Hover"
+version = "0.1.0"
+description = "Hovering a word in a file editor shows where else the file uses it."
+icon = "info"
+window = "window.luau"

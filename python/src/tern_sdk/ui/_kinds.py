@@ -446,10 +446,13 @@ def diff(
     path: str | None = None,
     lang: str | None = None,
     mode: DiffMode | None = None,
+    stream: bool | None = None,
     **common: Unpack[Common],
 ) -> Node:
-    """A unified or side-by-side diff, from unified diff text or hunks."""
-    return make("diff", {"text": text, "hunks": hunks, "path": path, "lang": lang, "mode": mode}, (), common)
+    """A unified or side-by-side diff, from unified diff text or hunks; `stream` while it is still arriving
+    (`auto` stays unified until it is complete)."""
+    own = {"text": text, "hunks": hunks, "path": path, "lang": lang, "mode": mode, "stream": stream}
+    return make("diff", own, (), common)
 
 
 def ansi(

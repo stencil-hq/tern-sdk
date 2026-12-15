@@ -1,0 +1,8 @@
+[manifest]
+name = "ワードホバー"
+description = "ファイルエディタで単語にポインタを置くと、ファイル内のほかの使用箇所を表示します。"
+
+[hover]
+uses = "このファイルで {count} 回使用"
+lines = "{lines} 行目"
+more = "ほか {count} 行"

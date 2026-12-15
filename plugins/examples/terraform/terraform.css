@@ -2,27 +2,28 @@
    the sheet touches nothing else; colors come from Tern's tone variables, so
    light and dark themes both follow. */
 
-/* A plan that destroys or replaces something: a red rule down its view. */
+/* A plan that destroys or replaces something: a quiet danger wash rather than a side stripe. */
 .sf-block[data-role='lens.plugin.terraform.plan'] [data-role='terraform.plan.danger'] {
-	box-shadow: inset 2px 0 0 rgb(from var(--sf-bad) r g b/70%);
-	padding-left: 10px;
+	background: var(--bad-tint);
+	border-radius: var(--r-chip);
+	padding: 6px 10px;
 }
 
 /* Resource rows take their action's color as --tc. */
 .sf-block[data-role='lens.plugin.terraform.plan'] .sf-text[data-role^='terraform.'] {
-	--tc: var(--sf-muted);
+	--tc: var(--t3);
 	border-radius: 4px;
 	padding: 0 4px;
 }
 .sf-block[data-role='lens.plugin.terraform.plan'] .sf-text[data-role='terraform.create'] {
-	--tc: var(--sf-ok);
+	--tc: var(--ok);
 }
 .sf-block[data-role='lens.plugin.terraform.plan'] .sf-text[data-role='terraform.update'],
 .sf-block[data-role='lens.plugin.terraform.plan'] .sf-text[data-role='terraform.replace'] {
-	--tc: var(--sf-warn);
+	--tc: var(--warn);
 }
 .sf-block[data-role='lens.plugin.terraform.plan'] .sf-text[data-role='terraform.destroy'] {
-	--tc: var(--sf-bad);
+	--tc: var(--bad);
 }
 .sf-block[data-role='lens.plugin.terraform.plan'] .sf-text[data-role='terraform.read'],
 .sf-block[data-role='lens.plugin.terraform.plan'] .sf-text[data-role='terraform.import'] {

@@ -194,6 +194,9 @@ type Diff struct {
 	Lang string `json:"lang,omitzero"`
 	// Mode is unified, split or auto (the user's setting).
 	Mode DiffMode `json:"mode,omitzero"`
+	// Stream says the diff is still arriving: auto stays unified until it
+	// is complete.
+	Stream bool `json:"stream,omitzero"`
 }
 
 // Hunk is one diff hunk: lines starting with +, - or a space.

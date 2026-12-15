@@ -10,7 +10,7 @@ const sheet = css`
       max-width: 460px;
       padding: 10px 12px;
       border-radius: 8px;
-      background: var(--card);
+      background: var(--bg-4);
       box-shadow: inset 0 0 0 1px var(--l2);
    }
    .ask p {

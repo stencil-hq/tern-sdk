@@ -100,6 +100,14 @@ type Picker struct {
 	Size Size `json:"size,omitzero"`
 	// Layout is the row template.
 	Layout PickerLayout `json:"layout,omitzero"`
+	// Anchor places the sheet: AnchorComposer, AtCaret or AtCaretQuery
+	// (default centered).
+	Anchor Anchor `json:"anchor,omitzero"`
+	// Search is where the search field sits; SearchBar moves it (and the
+	// scopes) into a bar between an anchored sheet and its anchor.
+	Search PickerSearch `json:"search,omitzero"`
+	// Modal false makes an inline picker that leaves keys to its anchor.
+	Modal *bool `json:"modal,omitzero"`
 	// Preview is where the preview pane sits.
 	Preview PickerPane `json:"preview,omitzero"`
 	// Title is the heading (not a tooltip).
@@ -163,6 +171,16 @@ type Picker struct {
 	// Children are the preview.
 	Children []tern.Element `json:"-"`
 }
+
+// PickerSearch is where a picker's search field sits.
+type PickerSearch string
+
+// Picker search placements.
+const (
+	SearchHead PickerSearch = "head"
+	SearchList PickerSearch = "list"
+	SearchBar  PickerSearch = "bar"
+)
 
 // PickerLayout is a picker's row template.
 type PickerLayout string

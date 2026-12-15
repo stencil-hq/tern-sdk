@@ -1,0 +1,8 @@
+[manifest]
+name = "Word Hover"
+description = "Hovering a word in a file editor shows where else the file uses it."
+
+[hover]
+uses = "{count, plural, one {# use} other {# uses}} in this file"
+lines = "{count, plural, one {Line {lines}} other {Lines {lines}}}"
+more = "and {count} more"

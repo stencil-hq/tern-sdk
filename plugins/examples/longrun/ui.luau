@@ -17,7 +17,7 @@ local function scrub(ui, ms)
 	ui.canvas("scrub",{
 		{"rect",0,SCRUB_H/2-2,SCRUB_W,4,radius=2,fill="--l2"},
 		{"rect",0,SCRUB_H/2-2,x+SCRUB_H/2,4,radius=2,fill="--accent"},
-		{"rect",x,0,SCRUB_H,SCRUB_H,radius=SCRUB_H/2,fill="--card",stroke="--l2",width=1,hit="knob"},
+		{"rect",x,0,SCRUB_H,SCRUB_H,radius=SCRUB_H/2,fill="--bg-4",stroke="--l2",width=1,hit="knob"},
 	})
 	ui.attr("scrub","aria-valuenow",tostring(math.round(ms/1000)))
 	ui.attr("scrub","aria-valuetext",seconds(ms))

@@ -675,6 +675,8 @@ impl<M> Diff<M> {
 		lang(String) = "lang";
 		/// How it lays out.
 		mode(DiffMode) = "mode";
+		/// Still arriving: `auto` stays unified until it is complete.
+		stream(bool) = "stream";
 	}
 }
 

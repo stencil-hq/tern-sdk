@@ -124,6 +124,8 @@ var (
 	AnchorCenter = Anchor{"center"}
 	AnchorTop    = Anchor{"top"}
 	AnchorBottom = Anchor{"bottom"}
+	// AnchorComposer raises a picker from the program's composer.
+	AnchorComposer = Anchor{"composer"}
 )
 
 // AtNode places an overlay beside node id, on side "below" (default) or "above".
@@ -137,6 +139,12 @@ func AtNode(id, side string) Anchor {
 
 // AtCaret places an overlay below the caret of editor or input id.
 func AtCaret(id string) Anchor { return Anchor{map[string]string{"caret": id}} }
+
+// AtCaretQuery anchors a picker at the caret of editor id, holding the
+// editor's UTF-16 range [from, to) as the query typed in the picker's bar.
+func AtCaretQuery(id string, from, to int) Anchor {
+	return Anchor{map[string]any{"caret": id, "query": [2]int{from, to}}}
+}
 
 // IsZero reports whether a is absent.
 func (a Anchor) IsZero() bool { return a.v == nil }

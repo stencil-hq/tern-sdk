@@ -1,0 +1,8 @@
+[manifest]
+name = "Palabra al pasar"
+description = "Al pasar el puntero sobre una palabra en un editor de archivos, muestra dónde más la usa el archivo."
+
+[hover]
+uses = "{count, plural, one {# uso} other {# usos}} en este archivo"
+lines = "{count, plural, one {Línea {lines}} other {Líneas {lines}}}"
+more = "y {count} más"

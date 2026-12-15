@@ -88,6 +88,10 @@ func TestRichAndValueTypes(t *testing.T) {
 	if got := props(t, ui.Overlay{Anchor: ui.AtCaret("ed"), Size: ui.SizeSM}); got != `{"anchor":{"caret":"ed"},"size":"sm"}` {
 		t.Errorf("overlay %s", got)
 	}
+	inline := false
+	if got := props(t, ui.Picker{Anchor: ui.AtCaretQuery("ed", 3, 7), Search: ui.SearchBar, Modal: &inline}); got != `{"anchor":{"caret":"ed","query":[3,7]},"modal":false,"search":"bar"}` {
+		t.Errorf("picker %s", got)
+	}
 	table := ui.Table{
 		Cols: []ui.Column{{ID: "n", Head: ui.T("Name")}, {ID: "u", Align: ui.AlignEnd}},
 		Rows: []ui.TableRow{{ID: "r", Cells: map[string]ui.Cell{"n": ui.T("a"), "u": ui.MeterCell{Value: new(0.5)}}}},
