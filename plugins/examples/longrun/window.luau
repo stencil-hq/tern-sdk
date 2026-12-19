@@ -113,7 +113,7 @@ tern.on("command_finished", function(ev: CommandFinishedEvent, cx: WindowCx)
 	schedule()
 end)
 
-tern.on("pane_closed", function(ev: PaneEvent, cx: WindowCx)
+tern.on("pane_closed", function(ev: PaneLifecycleEvent, cx: WindowCx)
 	running[ev.pane] = nil
 	reconcile(cx)
 	tern.chrome.refresh()

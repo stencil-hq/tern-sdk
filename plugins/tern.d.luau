@@ -252,8 +252,12 @@ export type PaneEvent = {
 	pressure: number?,
 	coalesced: number?,
 	time: number?,
-	--- Service only: the window key of the sender, when the daemon knows it.
+	--- Service only: the window key of the sender, when the daemon knows it. Clients showing one window
+	--- key share it (`""`, the first window's, for the Mac window, a web tab and the iPhone app alike).
 	window: string?,
+	--- Service only: the sender's connection, when the daemon knows it: one number per connected client
+	--- (each window, web tab and iPhone app), kept across reloads of the pane, new when it reconnects.
+	client: number?,
 }
 
 export type PaneProgram<M> = {
@@ -797,6 +801,8 @@ export type UiEvent = {
 	values: { [string]: any }?,
 	--- Host only: the window key of the window that sent the event, when a daemon knows it.
 	window: string?,
+	--- Host only: the sending client's connection, when a daemon knows it (see `PaneEvent.client`).
+	client: number?,
 	--- Event-specific fields.
 	[string]: any,
 }
@@ -1041,8 +1047,71 @@ export type SurfaceTree = {
 --- The user's selected text in a block, as copying takes it: a terminal's cells, else
 --- the window selection inside the block (a surface's transcript, a chat, block UI).
 --- kind is the block's BlockRead kind; chars_clipped marks text cut at max_chars.
+--- source: where a selection in a TSP surface (a chat, a plugin block) lies, absent for a terminal's cells.
 export type BlockSelection = {
 	pane: number, kind: string, text: string, chars_clipped: boolean?,
+	source: SelectionSource?,
+}
+
+--- Where a window selection lies in a pane's TSP surface: a range per node whose own text it covers.
+export type SelectionSource = {
+	--- The surface's id (the program's `sf`, omp's `"s:1"`).
+	surface: string,
+	--- The surface is a chat transcript.
+	chat: boolean,
+	--- In document order; the first 256.
+	ranges: { SourceRange },
+	--- Ranges past the first 256.
+	more: number?,
+}
+
+--- Which text a range's byte offsets count: an `md` node's Markdown source, or the text a node draws.
+export type RangeOf = "source" | "drawn"
+
+--- Bytes `from` (0-based) to `to` (exclusive) of node `node`'s text: `text:sub(from + 1, to)`.
+--- `node` and `message` are the program's node ids: they stay through redraws, resizes, folds and reattaching.
+export type SourceRange = {
+	node: string, from: number, to: number, of: RangeOf,
+	--- The node's kind (`"md"`, `"text"`, `"code"`, …).
+	kind: string,
+	--- What the range covers: the Markdown that draws it for `of = "source"`; cut at max_chars (chars_clipped).
+	text: string, chars_clipped: boolean?,
+	--- The chat message the node is in (itself or its `prompt`/`reply` ancestor) and whose it is.
+	message: string?, role: ("user" | "assistant")?,
+	--- Inside a thought of its reply.
+	thought: boolean?,
+}
+
+--- A range a note marks: a SourceRange's node, from, to and of (its other fields are ignored).
+export type NoteRange = { node: string, from: number, to: number, of: RangeOf? }
+
+--- A plugin's note over text in a pane's TSP surfaces (`cx.session:annotate`): drawn over the text, never in it.
+export type NoteSpec = {
+	--- 1–64 characters; a note of the same id replaces it.
+	id: string,
+	--- 1–16 ranges; one whose node isn't drawn shows nothing until it is.
+	ranges: { NoteRange },
+	--- Only on the surface of this id (default: any of the pane's holding the node).
+	surface: string?,
+	--- `"highlight"` (default): a wash behind the text; `"underline"`: a line under it.
+	look: ("highlight" | "underline")?,
+	--- A TSP tone (default `"accent"`).
+	tone: ("neutral" | "accent" | "info" | "success" | "warning" | "error" | "pending" | "muted" | "user")?,
+	--- The tone's quiet variant.
+	muted: boolean?,
+	--- A small label (1–32 characters) beside the range; a click on it delivers `annotation`.
+	badge: string?,
+	--- The badge's accessible description (≤ 200 characters).
+	title: string?,
+}
+
+--- Window only: the reader acted on one of this plugin's notes (`tern.on("annotation", …)`).
+export type AnnotationEvent = {
+	pane: number,
+	--- The note's id.
+	id: string,
+	--- A plain click on its text or badge; the pointer coming onto it or leaving it.
+	act: "click" | "enter" | "leave",
 }
 
 --- Tern's exposed block UI subtree, without ids, bounds or actions.
@@ -1197,6 +1266,10 @@ declare extern type HostsCx with
 	--- Opens and focuses a shell tab on a connected host; command runs in its login shell.
 	--- Returns the pane id, usable with cx.session:read, cx:run and cx.session:settle.
 	function terminal(self, host: HostSpec?, opts: { cwd: string?, command: string? }?): number
+	--- Plugins only: sends `data` (JSON-able) to this plugin's host half on `host` (nil: the current one), whose
+	--- `message` hooks answer it; resolves with the answer, fails when the host can't take it, no hook answers or
+	--- none does within opts.timeout_ms (default 30000, at most 600000).
+	function send(self, host: HostSpec?, data: any, opts: { timeout_ms: number? }?): Awaitable<any>
 end
 
 --- Browser automation's answer envelope, identical to tern browser.
@@ -1310,11 +1383,18 @@ declare extern type ProcsCx with
 end
 
 --- Window only: command palette discovery and ordinary action dispatch.
+--- Only for report_issue. Submit bypasses the dialog and sends text without a log or screenshot.
+export type ReportArgs = {
+	kind: ("issue" | "feature" | "performance")?,
+	text: string?,
+	submit: boolean?,
+}
+
 declare extern type ActionsCx with
 	--- Lists all actions; optional query matches every word against id, label and group.
 	function list(self, query: string?): { PaletteAction }
 	--- Runs an id or unique exact label; errors on unknown or ambiguous names.
-	function run(self, id_or_label: string): string
+	function run(self, id_or_label: string, args: ReportArgs?): string
 	--- Returns effective chord -> action ids in focus-resolution priority order.
 	function keys(self): { [string]: { string } }
 	--- Describes an exact action id, including current availability and key chords.
@@ -1640,20 +1720,28 @@ export type WidgetView = {
 
 --- A row of a widget's hover card.
 export type WidgetCardRow = {
-	--- The row's id (1–64 characters): its buttons' `widget_action` events carry it as `row`. Required with
-	--- `actions`.
+	--- The row's id (1–64 characters): its buttons' `widget_action` events carry it as `row`, and its element
+	--- `data-id`. Required with `actions`.
 	id: string?,
-	--- Label before the text (≤ 200 characters).
+	--- Label before the text (≤ 200 characters); a heading row's shows quiet at its right.
 	label: string?,
-	--- Its text (≤ 200 characters).
-	text: string,
+	--- Its text (≤ 200 characters). Required unless the row has a `chart` or `tabs`.
+	text: string?,
 	--- Link the text opens as a plugin view's `href` span does (⌘-click, PC Ctrl-click): an http(s) URL with a
 	--- host, a `file:` URL, or a `tern-<plugin>:` URL `tern.route.link` handlers claim.
 	href: string?,
 	--- Tone of the text (`"accent"`, `"muted"`, `"ok"`, `"warn"`, `"error"`; the row's `data-tone`).
 	tone: string?,
-	--- Up to 3 small buttons after the text.
+	--- Up to 3 small buttons after the text (6 with `tabs`).
 	actions: { WidgetCardButton }?,
+	--- The row heads a new section of the card: a hairline above it, its text as the section's heading.
+	heading: boolean?,
+	--- Its `actions` draw as tabs across the row (Tern's segmented control), the `selected` one current.
+	tabs: boolean?,
+	--- A meter on a line under the label and text: how full, 0–1 (clamped); tone `"warn"` or `"error"` tints it.
+	meter: number?,
+	--- A chart on a line under the label and text.
+	chart: WidgetCardChart?,
 }
 
 --- A button of a widget card's row: a click delivers `widget_action` to the plugin.
@@ -1662,6 +1750,32 @@ export type WidgetCardButton = {
 	id: string,
 	--- Its label (1–64 characters).
 	label: string,
+	--- It is the current one: the current tab of a `tabs` row, a pressed button otherwise.
+	selected: boolean?,
+}
+
+--- A chart under a widget card's row: the `chart` element's `bars` or `spark` series.
+export type WidgetCardChart = {
+	--- `"bars"` (default; 2 lines tall) or `"spark"` (1 line tall).
+	kind: ("bars" | "spark")?,
+	--- One bar per entry, in order; the newest 120 are kept. A bare number is `{ value = n }`.
+	series: { WidgetCardBar | number },
+	--- Up to 4 dashed lines across the chart (a budget, a target).
+	marks: { WidgetCardBar | number }?,
+	--- The value domain's bottom (default 0) and top (default the largest value or mark); finite numbers.
+	min: number?,
+	max: number?,
+}
+
+--- A bar of a widget card's chart, or a mark across it.
+export type WidgetCardBar = {
+	value: number,
+	--- What it is (≤ 200 characters): its tooltip without a `title`.
+	label: string?,
+	--- Its tooltip (≤ 200 characters).
+	title: string?,
+	--- Fills it in place of the chart's color (`"accent"`, `"muted"`, `"ok"`, `"warn"`, `"error"`).
+	tone: string?,
 }
 
 --- A click on a button of a widget's card (`tern.on("widget_action", …)`): in the half that offers the
@@ -1675,6 +1789,20 @@ export type WidgetActionEvent = {
 	act: string,
 	--- Host only: the key of the window it came from, when known.
 	window: string?,
+	--- Host only: the sending client's connection, when known (see `PaneEvent.client`).
+	client: number?,
+}
+
+--- Host only: a message from this plugin's window half (`cx.hosts:send`), for `tern.on("message", …)`. The first
+--- hook to return a value other than nil answers it, or one answers later with `ev:reply(value)` (after a process,
+--- a timer); later answers are dropped.
+export type HostMessage = {
+	--- What the window sent, decoded from JSON.
+	data: any,
+	--- The sending window's key, when it is a window of another process.
+	window: string?,
+	--- Answers the window's call with `value` (JSON-able).
+	reply: (self: HostMessage, value: any) -> (),
 }
 
 --- A zero-based position as language servers count it: `character` counts UTF-16 code units.
@@ -1955,7 +2083,7 @@ export type BudgetEvent = {
 }
 
 --- Window only: `pane_created` / `pane_closed` payload; both fire for every pane kind.
-export type PaneEvent = {
+export type PaneLifecycleEvent = {
 	--- Pane id.
 	pane: number,
 }
@@ -2365,6 +2493,13 @@ declare extern type SessionCx with
 	function resolve(self, spec: string): number?
 	--- Clears the pane's alert (its inbox entry and tab mark) without moving the focus; true when it had one.
 	function clear_alert(self, pane: number | string): boolean
+	--- Plugins only: sets a note over text in the pane's TSP surfaces (a highlight or underline and a badge),
+	--- replacing this plugin's note of the same id; false for an unknown pane. Raises on a bad spec.
+	function annotate(self, pane: number | string, note: NoteSpec): boolean
+	--- Plugins only: removes this plugin's note `id` from the pane, or all of them; true when any went.
+	function unannotate(self, pane: number | string, id: string?): boolean
+	--- Plugins only: this plugin's notes on the pane, in the order set.
+	function annotations(self, pane: number | string): { NoteSpec }
 	--- Native and Ready plugin block types on this window's current host.
 	function block_types(self): { BlockTypeInfo }
 	--- Desktop: waits for the pane's shell command to finish (OSC 133), or the deadline; returns its output text.
@@ -2539,7 +2674,7 @@ declare extern type WindowCx with
 	function command(self, id: string): ()
 	--- Runs any action name, including plugin.<id>.<command> and keymap/view actions.
 	--- Plugins and Carly use the same ordinary action dispatch.
-	function action(self, name: string): ()
+	function action(self, name: string, args: ReportArgs?): ()
 	--- Opens Carly and asks a shown question from a plugin callback.
 	function ask_carly(self, text: string): ()
 	--- Asks the user to choose one of `opts.items` in a picker over the focused pane; resolves with
@@ -2984,14 +3119,17 @@ declare tern: {
 	--- and `process_exit(ev: ProcessExitEvent, cx)`.
 	--- Host: `spawn(spec: SpawnSpec) -> SpawnSpec?` and `reopen(ev: ReopenEvent) -> string?` (sync filters; a string
 	--- replaces `ev.command`) and `(ev, cx: EffectCx)` for `command_started`,
-	--- `command_finished`, `cwd`, `title`, `pane_exited`, `widget_action` (WidgetActionEvent).
+	--- `command_finished`, `cwd`, `title`, `pane_exited`, `widget_action` (WidgetActionEvent), and
+	--- `message(ev: HostMessage, cx: EffectCx) -> any` (a window half's `cx.hosts:send`; a non-nil return answers it).
 	--- Both deliver `locale(ev: LocaleEvent)` when their locale changes; window handlers also receive `cx`.
 	--- Window: `window_start(cx: WindowCx)` and `(ev, cx: WindowCx)`
-	--- for `focus`, `pane_created`, `pane_closed`, `tab_created`, `tab_closed`, `command_started`, `command_finished`, `cwd`,
+	--- for `focus`, `pane_created`, `pane_closed` (PaneLifecycleEvent), `tab_created`, `tab_closed` (TabEvent), `command_started`, `command_finished`, `cwd`,
 	--- `title`, `agent_finished`, `agent_state` (AgentStateEvent), `float_moved` (FloatMovedEvent), `session_ended`
 	--- (SessionEndedEvent), `budget` (BudgetEvent), `canvas_action(ev: CanvasAction, cx) -> boolean?` (truthy
 	--- consumes the owner's click), `canvas_resized` (CanvasResized; every owner handler runs),
-	--- `widget_action(ev: WidgetActionEvent, cx) -> boolean?` (truthy takes the click; none toasts) and
+	--- `widget_action(ev: WidgetActionEvent, cx) -> boolean?` (truthy takes the click; none toasts),
+	--- `annotation(ev: AnnotationEvent, cx) -> boolean?` (one of this plugin's `cx.session:annotate` notes clicked,
+	--- hovered or left; truthy stops the plugin's later handlers),
 	--- `notification_action` (NotificationActionEvent; a click on one of this plugin's `cx:notify` notifications) and
 	--- `editor_hover(ev: EditorHover, cx)` (a file editor's pointer rests on a word; `ev:reply` fills its hover card).
 	--- `window_start` runs once per plugin per window. The `spawn` and `reopen` waits (50 ms) count from when the
@@ -2999,6 +3137,8 @@ declare tern: {
 	on: ((name: "locale", fn: (ev: LocaleEvent, cx: WindowCx) -> ()) -> ())
 		& ((name: "locale", fn: (ev: LocaleEvent) -> ()) -> ())
 		& ((name: "editor_hover", fn: (ev: EditorHover, cx: WindowCx) -> ()) -> ())
+		& ((name: "annotation", fn: (ev: AnnotationEvent, cx: WindowCx) -> boolean?) -> ())
+		& ((name: "message", fn: (ev: HostMessage, cx: EffectCx) -> any) -> ())
 		& ((name: string, fn: (...any) -> ...any) -> ()),
 
 	--- Window only: adds a palette command, also bindable as action `plugin.<plugin>.<id>`.

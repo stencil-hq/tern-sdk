@@ -592,6 +592,19 @@ export interface ChangeEvent {
 }
 
 /**
+ * A `slider` with `input: true` moved to a new value while dragged; its
+ * `change` still follows on release.
+ */
+export interface InputEvent {
+   readonly ev: 'input';
+   readonly sf: string;
+   readonly id: string;
+   /** The number, or `[lo, hi]` for a range. */
+   readonly value?: Json;
+   readonly raw: JsonObject;
+}
+
+/**
  * A `doc` comment: a new one on the selection `quote` (its first character
  * at UTF-16 offset `at` of the source), or, with `comment`, the edited note
  * of that existing comment.
@@ -708,6 +721,7 @@ export type TspEvent =
    | RangeEvent
    | ActionEvent
    | ChangeEvent
+   | InputEvent
    | CommentEvent
    | UncommentEvent
    | EditingEvent
@@ -883,6 +897,10 @@ export function decodeEvent(raw: JsonObject): TspEvent {
                values: formValues(raw),
             }
          );
+      }
+      case 'input': {
+         if (sf === undefined || id === undefined) return unknown();
+         return defined<InputEvent>({ ev, sf, id, raw }, { value: raw['value'] });
       }
       case 'comment': {
          const note = str(raw, 'note');

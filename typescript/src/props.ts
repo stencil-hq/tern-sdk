@@ -1687,6 +1687,8 @@ export interface SwitchProps {
 
 /** Props of `slider`: a drag sends `change` with the value (a pair for a range). */
 export interface SliderProps {
+   /** Also send `input` with each new value while dragging, before the release's `change`. */
+   readonly input?: boolean;
    /** The value, or a `[lo, hi]` range with two thumbs; clamped and moved to the nearest step. */
    readonly value?: number | readonly [number, number];
    /** The low end (default 0). */

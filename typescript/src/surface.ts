@@ -273,6 +273,10 @@ export class Surface implements AsyncDisposable {
             const fn = handlers.onChange;
             return fn && (() => fn(event));
          }
+         case 'input': {
+            const fn = handlers.onInput;
+            return fn && (() => fn(event));
+         }
          case 'comment': {
             const fn = handlers.onComment;
             return fn && (() => fn(event));
