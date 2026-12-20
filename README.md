@@ -1,37 +1,18 @@
-# Tern SDK
+# Tern SDK has moved
 
-Build for [Tern](https://stencil.so/tern): libraries for programs that draw
-native UI in a terminal pane, and example plugins that extend Tern itself.
+The Tern SDK now lives in [`sdk/`](https://github.com/stencil-hq/tern/tree/main/sdk)
+of [stencil-hq/tern](https://github.com/stencil-hq/tern), beside Tern's own source.
+This repository is archived: file issues and pull requests at
+[stencil-hq/tern](https://github.com/stencil-hq/tern/issues).
 
-## Surface Protocol SDKs
+| Was | Now |
+| --- | --- |
+| `tern plugin install github.com/stencil-hq/tern-sdk/plugins/examples/jsonx` | `tern plugin install github.com/stencil-hq/tern/sdk/plugins/examples/jsonx` |
+| `github.com/stencil-hq/tern-sdk/go/tern` | `github.com/stencil-hq/tern/sdk/go/tern` |
+| `plugins/tern.d.luau` | `tern plugin types DIR`, or [`app/tern-plugins/types/tern.d.luau`](https://github.com/stencil-hq/tern/blob/main/app/tern-plugins/types/tern.d.luau) |
 
-A program describes its UI as a tree of nodes over the
-[Tern Surface Protocol](https://docs.stencil.so/tern/protocol/index.html);
-Tern lays it out, draws and animates it natively. Outside Tern the same
-program prints plain text.
+The Rust crate and the Python package keep their name, `tern-sdk`, on crates.io and
+PyPI. The plugin docs are at [docs.stencil.so/tern](https://docs.stencil.so/tern/).
 
-Before you build a UI, read
-[Designing Views](https://docs.stencil.so/tern/guides/design.html): an app as
-a page (a head row, a `stats` strip, `tabs` between views, a full-width
-selectable `table` beside the selected item's `card`), which kind does which
-job, the sans face for apps, and the mistakes that make a view look like a
-web page. Every SDK's `dashboard` example follows it.
-
-| Language | Path | Package |
-| --- | --- | --- |
-| Rust | [`rust/`](rust) | crate `tern-sdk` |
-| Python | [`python/`](python) | `tern-sdk` |
-| Go | [`go/tern/`](go/tern) | `github.com/stencil-hq/tern-sdk/go/tern` |
-| TypeScript | [`typescript/`](typescript) | `@stencil-hq/tern` |
-
-## Plugins
-
-[`plugins/examples/`](plugins/examples) holds example plugins, one
-installable folder each; `plugins/tern.d.luau` is the API they type-check
-against. See the [plugin docs](https://docs.stencil.so/tern/).
-
-```sh
-tern plugin install github.com/stencil-hq/tern-sdk/plugins/examples/jsonx
-```
-
-[MIT](LICENSE).
+The files here are the last copy, kept so existing install commands and Go imports
+still resolve; they get no further updates.
