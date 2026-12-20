@@ -383,6 +383,9 @@ func TestPlainNewKinds(t *testing.T) {
 			"series": []any{1, nil, map[string]any{"value": 3}, 2}}), "▁█▅\n"},
 		{"area chart series", n(KindChart, map[string]any{"kind": "area", "series": []any{
 			map[string]any{"label": "p50", "values": []any{1, 3}}, map[string]any{"values": []any{2, 2}}}}), "p50 ▁█\n▁▁\n"},
+		{"log bar series skip non-positive values", n(KindChart, map[string]any{"kind": "bars", "yLog": true,
+			"series": []any{map[string]any{"label": "api", "values": []any{1, 0, 10, 100}},
+				map[string]any{"label": "web", "values": []any{8, -1, 2}}}}), "api ▁▅█\nweb █▁\n"},
 		{"donut segments", n(KindChart, map[string]any{"kind": "donut", "unit": "%", "series": []any{
 			map[string]any{"label": "ok", "value": 60}, 40, "x"}}), "ok 60%  40%\n"},
 		{"donut unit after a space", n(KindChart, map[string]any{"kind": "donut", "unit": "ms",

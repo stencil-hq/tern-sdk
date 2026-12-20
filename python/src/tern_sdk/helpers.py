@@ -496,7 +496,7 @@ def _chart_value(value: Json, unit: str) -> str:
 
 
 def _chart(p: Mapping[str, Json]) -> list[str]:
-    """A `line`/`area` chart as a spark per series (`label spark` with
+    """A `bars`/`line`/`area` chart as a spark per series (`label spark` with
     several), a `donut` as `label value` segments, a `scatter` as a
     `label x y` line per point."""
     kind = p.get("kind")
@@ -524,26 +524,29 @@ def _chart(p: Mapping[str, Json]) -> list[str]:
             shown = (_text(point.get("label")), _chart_value(x, x_unit), _chart_value(y, y_unit))
             out.append(" ".join(s for s in shown if s))
         return out
-    if kind not in ("line", "area"):
+    if kind not in ("bars", "line", "area"):
         return []
+    log = p.get("yLog") is True
     lines = [e for e in entries if isinstance(e, Mapping) and isinstance(e.get("values"), list)]
     if lines:
         out = []
         for s in lines:
-            spark = _spark(_values(s["values"]))
+            spark = _spark(_values(s["values"], log))
             out.append(" ".join(x for x in (_text(s.get("label")), spark) if x))
         return out
-    spark = _spark(_values(entries))
+    if kind == "bars" and not log:
+        return []
+    spark = _spark(_values(entries, log))
     return [spark] if spark else []
 
 
-def _values(points: list[Json]) -> list[float]:
+def _values(points: list[Json], log: bool) -> list[float]:
     """The numbers of chart points (numbers or `{value}`), gaps skipped."""
     out: list[float] = []
     for v in points:
         value = v.get("value") if isinstance(v, Mapping) else v
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            out.append(value)
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and (not log or value > 0):
+            out.append(math.log10(value) if log else value)
     return out
 
 

@@ -339,6 +339,10 @@ fn csi_key(params: &[u8], fin: u8) -> Option<Key> {
 		return None;
 	}
 	let f = fields(params)?;
+	// Kitty reports releases in the modifier field for every CSI final.
+	if f.get(1).and_then(|v| v.get(1)).copied() == Some(3) {
+		return None;
+	}
 	let num = |i: usize| f.get(i).and_then(|v| v.first()).copied().unwrap_or(0);
 	let mods = num(1).max(1);
 	match fin {
@@ -360,7 +364,7 @@ fn csi_key(params: &[u8], fin: u8) -> Option<Key> {
 		},
 		b'Z' => Some(Key { shift: true, ..Key::named("tab") }.with_mods(mods)),
 		b'~' => tilde(num(0)).map(|name| Key::named(name).with_mods(mods)),
-		b'u' => kitty(&f),
+		b'u' => kitty(&f, mods),
 		_ => None,
 	}
 }
@@ -399,18 +403,8 @@ const fn tilde(n: u32) -> Option<&'static str> {
 }
 
 /// A kitty `CSI code[:alt…][;mods[:event]][;text] u` key.
-fn kitty(f: &[Vec<u32>]) -> Option<Key> {
+fn kitty(f: &[Vec<u32>], mods: u32) -> Option<Key> {
 	let code = f.first().and_then(|v| v.first()).copied()?;
-	let mods_field = f.get(1);
-	let mods = mods_field
-		.and_then(|v| v.first())
-		.copied()
-		.unwrap_or(1)
-		.max(1);
-	// Event type 3 is a release, which is never delivered.
-	if mods_field.and_then(|v| v.get(1)).copied() == Some(3) {
-		return None;
-	}
 	let named = |name: &str| Some(Key::named(name).with_mods(mods));
 	let key = match code {
 		27 => named("escape"),

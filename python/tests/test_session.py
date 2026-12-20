@@ -300,6 +300,17 @@ def test_gone_closes_the_surface(connected: Session, term: Term) -> None:
     assert term.read() == b""
 
 
+def test_kitty_repeats_but_not_releases_reach_the_session(connected: Session, term: Term) -> None:
+    term.send(b"\x1b[1;5A\x1b[1;5:2A\x1b[1;5:3A\x1b[3~\x1b[3;1:3~a\x1b[97;1:3uq")
+    assert [connected.poll(1.0) for _ in range(5)] == [
+        Key("up", ctrl=True),
+        Key("up", ctrl=True),
+        Key("delete"),
+        Key("a", "a"),
+        Key("q", "q"),
+    ]
+
+
 def test_keys_and_a_lone_escape_after_the_flush_delay(connected: Session, term: Term) -> None:
     term.send(b"a\x1b[A")
     assert [connected.poll(10.0), connected.poll(10.0)] == [Key("a", "a"), Key("up")]

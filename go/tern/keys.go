@@ -48,9 +48,10 @@ func (k Key) Is(chord string) bool { return k.String() == chord }
 // keys: legacy xterm input, kitty CSI u keys and bracketed paste. Unknown
 // sequences are dropped. It is not safe for concurrent use.
 type KeyDecoder struct {
-	buf   []byte
-	paste bool
-	keys  []Key
+	buf     []byte
+	paste   bool
+	scanned int // Paste bytes already ruled out as the start of pasteOff.
+	keys    []Key
 }
 
 // Feed decodes data and returns the keys it completed.
@@ -78,13 +79,16 @@ func (d *KeyDecoder) take() []Key {
 func (d *KeyDecoder) run(flush bool) {
 	for len(d.buf) > 0 {
 		if d.paste {
-			i := bytes.Index(d.buf, pasteOff)
+			i := bytes.Index(d.buf[d.scanned:], pasteOff)
 			if i < 0 {
+				d.scanned = len(d.buf) - partialSuffix(d.buf, pasteOff)
 				return
 			}
+			i += d.scanned
 			d.keys = append(d.keys, Key{Name: "paste", Text: string(d.buf[:i])})
 			d.buf = d.buf[i+len(pasteOff):]
 			d.paste = false
+			d.scanned = 0
 			continue
 		}
 		key, n, ok := d.one(d.buf, flush)

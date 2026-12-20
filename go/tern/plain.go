@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -708,16 +709,18 @@ func sparkline(pr map[string]any) string {
 	if len(vals) == 0 {
 		return ""
 	}
-	lo, hi := vals[0], vals[0]
-	for _, v := range vals {
-		lo, hi = min(lo, v), max(hi, v)
-	}
+	lo, hi := slices.Min(vals), slices.Max(vals)
 	if f, ok := num(pr["min"]); ok {
 		lo = f
 	}
 	if f, ok := num(pr["max"]); ok {
 		hi = f
 	}
+	return sparkLevels(vals, lo, hi)
+}
+
+// sparkLevels draws vals as block levels between lo and hi.
+func sparkLevels(vals []float64, lo, hi float64) string {
 	var b strings.Builder
 	top := len(sparkBlocks) - 1
 	for _, v := range vals {
@@ -846,20 +849,24 @@ func chartLines(pr map[string]any) []string {
 		return []string{s}
 	}
 	series, _ := pr["series"].([]any)
-	switch str(pr, "kind") {
-	case "line", "area":
+	kind := str(pr, "kind")
+	switch kind {
+	case "line", "area", "bars":
+		log, _ := pr["yLog"].(bool)
 		var lines []string
 		for _, s := range series {
 			if m, ok := s.(map[string]any); ok {
 				if values, ok := m["values"].([]any); ok {
-					lines = append(lines, join(" ", str(m, "label"), pointSpark(values)))
+					lines = append(lines, join(" ", str(m, "label"), pointSpark(values, log)))
 				}
 			}
 		}
 		if lines != nil {
 			return lines
 		}
-		return nonEmpty(pointSpark(series))
+		if kind != "bars" || log {
+			return nonEmpty(pointSpark(series, log))
+		}
 	case "donut":
 		var parts []string
 		for _, s := range series {
@@ -1204,17 +1211,25 @@ func cites(span any) []map[string]any {
 
 // pointSpark is the sparkline of a line's numbers and points' values;
 // gaps are skipped.
-func pointSpark(points []any) string {
-	values := make([]any, 0, len(points))
+func pointSpark(points []any, log bool) string {
+	values := make([]float64, 0, len(points))
 	for _, pt := range points {
 		if m, ok := pt.(map[string]any); ok {
 			pt = m["value"]
 		}
-		if _, ok := num(pt); ok {
-			values = append(values, pt)
+		value, ok := num(pt)
+		if !ok || math.IsNaN(value) || math.IsInf(value, 0) || (log && value <= 0) {
+			continue
 		}
+		if log {
+			value = math.Log10(value)
+		}
+		values = append(values, value)
 	}
-	return sparkline(map[string]any{"values": values})
+	if len(values) == 0 {
+		return ""
+	}
+	return sparkLevels(values, slices.Min(values), slices.Max(values))
 }
 
 // chartUnit writes unit with a chart's value: a currency symbol before it

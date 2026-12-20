@@ -184,13 +184,16 @@ type Chart struct {
 	Rows []string `json:"rows,omitzero"`
 	// Cols label a heatmap's columns.
 	Cols []ChartCol `json:"cols,omitzero"`
-	// Lines are several line or area series, one line each, sent as series
-	// in place of Series.
+	// Lines are several bar, line or area series, sent as series in place of Series.
 	Lines []ChartSeries `json:"-"`
-	// Labels are a line or area chart's x labels by point index ("" leaves
+	// Stacked stacks bar series instead of grouping them side by side.
+	Stacked bool `json:"stacked,omitzero"`
+	// YLog makes a bar, line or area chart's value axis log₁₀. Non-positive values are gaps.
+	YLog bool `json:"yLog,omitzero"`
+	// Labels are a bar, line or area chart's x labels by point index ("" leaves
 	// a point unlabelled).
 	Labels []string `json:"labels,omitzero"`
-	// Unit is written with every value a line, area or donut chart prints: a
+	// Unit is written with every value a bar, line, area or donut chart prints: a
 	// currency symbol ($, €, £, ¥) leads it, %, × and ° attach after it, words
 	// follow a space.
 	Unit string `json:"unit,omitzero"`
@@ -286,7 +289,7 @@ func (p Point) MarshalJSON() ([]byte, error) {
 	return tern.Marshal(fields(p))
 }
 
-// ChartSeries is one series of a line or area chart with several.
+// ChartSeries is one series of a bar, line or area chart with several.
 type ChartSeries struct {
 	// Label names its legend chip and its part of the tooltip.
 	Label string `json:"label,omitzero"`

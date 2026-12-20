@@ -655,6 +655,87 @@ func TestListenFalseSendsAtOnce(t *testing.T) {
 	}
 }
 
+func TestMemoKeepsHandlersAcrossEditsAndReplacesThemWithoutAFrame(t *testing.T) {
+	ft, opts := newTerm(t)
+	s := connect(t, ft, opts)
+	sf, err := s.Open(SurfaceOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ft.expect(VerbOpen)
+	var clicks []string
+	history := func(label string) Element {
+		button := text("copy", "Copy")
+		button.OnClick = func(*Action) { clicks = append(clicks, label) }
+		return Memo(Nodes{button})
+	}
+	render := func(main Element, draft string) {
+		if err := sf.Render(View{Main: main, Dock: Nodes{text("draft", draft)}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	click := func() {
+		ft.event(`{"ev":"action","sf":"s1","id":"main.copy","act":"click"}`)
+		ft.send("q")
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if ev, err := s.Next(ctx); err != nil || ev != (Key{Name: "q", Text: "q"}) {
+			t.Fatalf("click not consumed: %#v, %v", ev, err)
+		}
+	}
+	first := history("first")
+	render(first, "a")
+	ft.expect(VerbFrame)
+	render(first, "ab")
+	if f := ft.expect(VerbFrame); !jsonEqual(f["ops"], []any{[]any{"text", "dock.draft", "append", "b"}}) {
+		t.Fatalf("editing the draft: %v", f)
+	}
+	click()
+	render(history("second"), "ab")
+	click()
+	if !slices.Equal(clicks, []string{"first", "second"}) {
+		t.Fatalf("clicks %v", clicks)
+	}
+}
+
+func TestMemoLeavesEditableSiblingsLive(t *testing.T) {
+	a, b := text("a", "before"), text("b", "before")
+	v := Main(a, Memo(text("fixed", "fixed")), b)
+	r := NewReconciler("s")
+	if _, err := r.Diff(v); err != nil {
+		t.Fatal(err)
+	}
+	a.Props["text"], b.Props["text"] = "first", "last"
+	ops, err := r.Diff(v)
+	want := []Op{OpText("main.b", "replace", "last"), OpText("main.a", "replace", "first")}
+	if err != nil || !jsonEqual(ops, want) {
+		t.Fatalf("edits: %v (%v), want %v", ops, err, want)
+	}
+}
+
+func TestMemoRebindsIDsAndSlotKeys(t *testing.T) {
+	row := Node{Kind: KindRow, Children: Nodes{text("a", "one")}}
+	saved := Memo(row)
+	views := func(el Element) []View {
+		return []View{
+			Main(el),
+			{Main: Node{Kind: KindCol, Slots: map[string]Element{"0": el}}},
+			Main(el),
+			{Dock: el},
+			Main(Node{Kind: KindCol, Children: Nodes{el}}),
+		}
+	}
+	got, want := NewReconciler("s"), NewReconciler("s")
+	plain := views(row)
+	for i, v := range views(saved) {
+		a, err := got.Diff(v)
+		b, errPlain := want.Diff(plain[i])
+		if err != nil || errPlain != nil || !jsonEqual(a, b) {
+			t.Fatalf("placement %d: %v (%v), want %v (%v)", i, a, err, b, errPlain)
+		}
+	}
+}
+
 func TestHandlersRouteEvents(t *testing.T) {
 	ft, opts := newTerm(t)
 	s := connect(t, ft, opts)

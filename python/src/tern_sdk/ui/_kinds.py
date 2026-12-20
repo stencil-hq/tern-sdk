@@ -883,6 +883,8 @@ def chart(
     token: str | None = None,
     summary: Text | None = None,
     series: Sequence[ChartPoint | ChartSeries | float | None] | None = None,
+    stacked: bool | None = None,
+    y_log: bool | None = None,
     min: float | None = None,
     max: float | None = None,
     marks: Sequence[ChartMark] | None = None,
@@ -908,14 +910,16 @@ def chart(
     """A heatmap, a bar chart, a sparkline, a line or area chart, a donut or
     a scatter.
     For `bars`/`spark`/`line`/`area`, `min`/`max` fix the value domain and
-    `marks` draw dashed reference lines. `line`/`area` take one series of
-    points (`None` a gap) or several `ChartSeries`, x `labels` and a `last`
-    value label; a `donut` takes segments, its middle `total` and a
-    `caption`. `unit` follows every value printed. A `scatter` takes
+    `marks` draw dashed reference lines. `bars`/`line`/`area` take one series
+    of points (`None` a gap) or several `ChartSeries`, x `labels` and a
+    `y_log` scale (non-positive values are gaps). Bars are grouped unless
+    `stacked`; lines and areas can label their `last` value. A `donut` takes
+    segments, its middle `total` and a `caption`. `unit` follows every value printed. A `scatter` takes
     `points`, axis units and names, a `frontier` corner (the Pareto line,
     the rest dimmed), `x_log` and the `selected` point's id."""
     own = {
         "kind": kind, "size": size, "token": token, "summary": summary, "series": series,
+        "stacked": stacked, "yLog": y_log,
         "min": min, "max": max, "marks": marks, "cells": cells, "tips": tips, "rows": rows,
         "cols": cols, "labels": labels, "unit": unit, "last": last, "total": total,
         "caption": caption, "points": points, "frontier": frontier, "xLog": x_log,

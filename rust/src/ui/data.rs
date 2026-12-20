@@ -613,7 +613,7 @@ pub struct ScatterPoint {
 	pub title: Option<String>,
 }
 
-/// One line of a multi-series `line` or `area` chart.
+/// One series of a multi-series `bars`, `line` or `area` chart.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Series {
 	/// Names its legend chip and its part of the tooltip.
@@ -622,7 +622,7 @@ pub struct Series {
 	/// Its color token (default the next chart color).
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub token:  Option<String>,
-	/// One value per x position; `None` is a gap where the line breaks.
+	/// One value per x position; `None` is a gap.
 	pub values: Vec<Option<f64>>,
 }
 

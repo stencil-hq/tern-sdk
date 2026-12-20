@@ -886,6 +886,16 @@ describe('controls, chat and work kinds', () => {
          ],
          [ui.chart({ kind: 'line', series: [0, null, 7] }), '▁█'],
          [
+            ui.chart({
+               kind: 'bars', stacked: true, yLog: true,
+               series: [
+                  { label: 'api', values: [1, 0, 10, 100] },
+                  { label: 'web', values: [8, -1, 2] },
+               ],
+            }),
+            'api ▁▅█\nweb █▁',
+         ],
+         [
             ui.chart({ kind: 'donut', unit: '%', series: [{ value: 60, label: 'Hit' }, 40] }),
             'Hit 60%  40%',
          ],

@@ -238,6 +238,8 @@ function csiParams(params: string): (number | undefined)[] {
 /** Decodes a CSI sequence's parameters and final into a key, or `null` to drop it. */
 function csiKey(params: string, final: string): Key | null {
    if (!/^[0-9:;]*$/.test(params)) return null;
+   // Kitty's event type follows the modifiers, not the key code or associated text.
+   if (/^[0-9:]*;[0-9]*:3(?:;|$)/.test(params)) return null;
    const nums = csiParams(params);
    const mods = modsOf(nums[1]);
    if (final === 'u') {

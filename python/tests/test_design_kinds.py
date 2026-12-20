@@ -108,6 +108,10 @@ def test_plain_covers_the_wave_two_kinds() -> None:
         ui.text(cites),
         ui.input("hunter2", secret=True),
         ui.chart("line", series=[1, None, 3]),
+        ui.chart(
+            "bars", stacked=True, y_log=True,
+            series=[{"label": "api", "values": [1, 0, 10, 100]}, {"label": "web", "values": [8, -1, 2]}],
+        ),
         ui.chart("donut", series=[{"value": 3, "label": "ok"}, {"value": 1.0, "label": "err"}], unit="%"),
         ui.chart("area", series=[1, 2], summary="p50 12 ms"),
         ui.chart(
@@ -160,6 +164,8 @@ def test_plain_covers_the_wave_two_kinds() -> None:
         "CI fails[2] and drifts[1][2]",
         "•••••••",
         "▁█",
+        "api ▁▅█",
+        "web █▁",
         "ok 3%  err 1%",
         "p50 12 ms",
         "Opus $1.5 70%",

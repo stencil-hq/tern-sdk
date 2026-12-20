@@ -1353,11 +1353,15 @@ impl<M> Chart<M> {
 		/// `bars`/`spark`: one bar per entry; `line`/`area`: one point per
 		/// entry; `donut`: one segment per entry.
 		series(Vec<Point>) = "series";
-		/// `line`/`area`: several series, one line each.
+		/// `bars`/`line`/`area`: several series sharing x positions by index.
 		multi_series(Vec<Series>) = "series";
-		/// `line`/`area`: the x labels by point index.
+		/// `bars`: stack the series instead of grouping them side by side.
+		stacked(bool) = "stacked";
+		/// `bars`/`line`/`area`: a log₁₀ value axis. Non-positive values are gaps.
+		y_log(bool) = "yLog";
+		/// `bars`/`line`/`area`: the x labels by point index.
 		labels(Vec<String>) = "labels";
-		/// `line`/`area`/`donut`: written with every value printed: a currency
+		/// `bars`/`line`/`area`/`donut`: written with every value printed: a currency
 		/// symbol (`$`, `€`, `£`, `¥`) leads it, `%`, `×` and `°` attach after it,
 		/// words follow a space.
 		unit(String) = "unit";
@@ -1369,7 +1373,7 @@ impl<M> Chart<M> {
 		/// `donut`: a quiet line under the ring.
 		caption(Text) = "caption";
 		/// `bars`/`spark`/`line`/`area`: the value domain's low end (default
-		/// 0); values are clamped into it.
+		/// 0 on a linear scale); values are clamped into it.
 		min(f64) = "min";
 		/// `bars`/`spark`/`line`/`area`: the value domain's high end
 		/// (default the largest series or mark value).

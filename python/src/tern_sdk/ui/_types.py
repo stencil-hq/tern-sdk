@@ -600,14 +600,14 @@ class ScatterPoint(TypedDict, total=False):
 
 
 class ChartValue(TypedDict, total=False):
-    """One point of a `line` or `area` chart series."""
+    """One point of a `bars`, `line` or `area` chart series."""
 
     value: Required[float]
     title: str
 
 
 class ChartSeries(TypedDict, total=False):
-    """One series of a multi-series `line` or `area` chart."""
+    """One series of a multi-series `bars`, `line` or `area` chart."""
 
     label: str
     token: str

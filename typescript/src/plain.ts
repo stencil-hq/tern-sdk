@@ -263,12 +263,12 @@ function dateText(value: Json | undefined): string {
 }
 
 /** The numbers of a chart's series entries (bare or `{ value }`), gaps dropped. */
-function chartValues(entries: Json | undefined): number[] {
+function chartValues(entries: Json | undefined, log: boolean): number[] {
    if (!Array.isArray(entries)) return [];
    const out: number[] = [];
    for (const entry of entries) {
       const value = isJsonObject(entry) ? entry['value'] : entry;
-      if (typeof value === 'number') out.push(value);
+      if (typeof value === 'number' && (!log || value > 0)) out.push(log ? Math.log10(value) : value);
    }
    return out;
 }
@@ -503,12 +503,15 @@ class Plain {
             const summary = prop(p, 'summary');
             if (summary !== '') return [summary];
             const kind = p['kind'];
-            if (kind === 'line' || kind === 'area') {
+            if (kind === 'line' || kind === 'area' || kind === 'bars') {
+               const log = p['yLog'] === true;
                const series = list(p, 'series').filter(s => Array.isArray(s['values']));
-               if (series.length === 0) return [sparkline(chartValues(p['series']))];
-               return series.map(s =>
-                  [prop(s, 'label'), sparkline(chartValues(s['values']))].filter(Boolean).join(' ')
-               );
+               if (series.length > 0) {
+                  return series.map(s =>
+                     [prop(s, 'label'), sparkline(chartValues(s['values'], log))].filter(Boolean).join(' ')
+                  );
+               }
+               if (kind !== 'bars' || log) return [sparkline(chartValues(p['series'], log))];
             }
             if (kind === 'donut') {
                const entries = Array.isArray(p['series']) ? p['series'] : [];

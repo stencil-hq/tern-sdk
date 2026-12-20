@@ -62,6 +62,19 @@ func TestKeyDecoderFlushBoundaries(t *testing.T) {
 	}
 }
 
+func TestKeyDecoderChunkedPastes(t *testing.T) {
+	var d KeyDecoder
+	var got []Key
+	for _, chunk := range []string{"\x1b[200~first\x1b[20", "x界\x1b", "[201", "~\x1b[200~", "b\x1b[201~q"} {
+		got = append(got, d.Feed([]byte(chunk))...)
+		got = append(got, d.Flush()...)
+	}
+	want := []Key{{Name: "paste", Text: "first\x1b[20x界"}, {Name: "paste", Text: "b"}, {Name: "q", Text: "q"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+}
+
 func TestParserPasteFlushBoundaries(t *testing.T) {
 	for split := range len(pasteOff) {
 		var p Parser

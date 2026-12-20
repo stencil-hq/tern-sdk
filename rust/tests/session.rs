@@ -385,6 +385,19 @@ fn events_route_to_handlers_and_the_rest_reach_the_loop() {
 }
 
 #[test]
+fn kitty_repeats_but_not_releases_reach_the_session() {
+	let (mut session, pipes) = connected::<()>(2);
+	pipes
+		.borrow_mut()
+		.input
+		.push_back(b"\x1b[1;5A\x1b[1;5:2A\x1b[1;5:3A\x1b[3~\x1b[3;1:3~a\x1b[97;1:3uq".to_vec());
+	for chord in ["ctrl+up", "ctrl+up", "delete", "a", "q"] {
+		let input = session.next(Some(Duration::ZERO)).expect("next");
+		assert!(matches!(input, Some(Input::Key(k)) if k.is(chord)), "expected {chord}");
+	}
+}
+
+#[test]
 fn a_lone_escape_becomes_a_key_after_quiet() {
 	let (mut session, pipes) = connected::<()>(2);
 	pipes.borrow_mut().input.push_back(b"\x1b".to_vec());

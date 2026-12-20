@@ -62,11 +62,11 @@ _KEYPAD_TEXT: Final = {
 
 
 def _mods(param: str) -> tuple[bool, bool, bool, bool] | None:
-    """`(shift, alt, ctrl, meta)` of an xterm/kitty modifier parameter."""
+    """`(shift, alt, ctrl, meta)` for a press or repeat, never a kitty release."""
     if not param:
         return False, False, False, False
-    head = param.split(":", 1)[0]
-    if not head.isdigit():
+    head, _, event = param.partition(":")
+    if event == "3" or not head.isdigit():
         return None
     m = max(int(head) - 1, 0)
     return bool(m & 1), bool(m & 2), bool(m & 4), bool(m & 8 or m & 32)
@@ -139,8 +139,6 @@ def _kitty(params: list[str]) -> Key | None:
     code = int(codes[0])
     shifted = int(codes[1]) if len(codes) > 1 and codes[1].isdigit() else None
     mod_param = params[1] if len(params) > 1 else ""
-    if ":" in mod_param and mod_param.split(":", 1)[1] == "3":
-        return None
     mods = _mods(mod_param)
     if mods is None:
         return None

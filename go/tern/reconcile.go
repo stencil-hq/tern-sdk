@@ -9,6 +9,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"sync/atomic"
 )
 
 // regionNames are the regions of a surface, in the order they are added.
@@ -42,6 +43,53 @@ func (e *DuplicateKeyError) Error() string {
 	return fmt.Sprintf("tern: %s: duplicate child key %q", e.Parent, e.Key)
 }
 
+// Memo lets Render and Diff reuse an unchanged subtree, for example a
+// transcript above an editor. Keep the returned Element between renders.
+// Treat its props, children, slots and handlers as immutable: make a new
+// Memo when any of them changes. Ordinary elements are rebuilt as usual.
+func Memo(el Element) Element {
+	if el == nil {
+		return nil
+	}
+	return &memo{Element: el.Node()}
+}
+
+type memo struct {
+	Element
+	last atomic.Pointer[memoEntry]
+}
+
+// Keep only the last placement. IDs in the subtree and its handlers depend
+// on where it was rendered. A slot also overrides the root's key prop.
+type memoEntry struct {
+	root     *tree
+	handlers map[string]*bound
+	slotKey  any
+}
+
+func (vt *viewTree) element(id string, el Element, n Node, slot bool) (*tree, error) {
+	m, ok := el.(*memo)
+	if !ok {
+		return vt.build(id, &n)
+	}
+	var slotKey any
+	if slot {
+		slotKey = n.Props["key"]
+	}
+	entry := m.last.Load()
+	if entry == nil || entry.root.id != id || entry.slotKey != slotKey {
+		sub := viewTree{handlers: map[string]*bound{}}
+		root, err := sub.build(id, &n)
+		if err != nil {
+			return nil, err
+		}
+		entry = &memoEntry{root: root, handlers: sub.handlers, slotKey: slotKey}
+		m.last.Store(entry)
+	}
+	maps.Copy(vt.handlers, entry.handlers)
+	return entry.root, nil
+}
+
 // compile assigns ids to v, normalizes props and binds handlers.
 func compile(v View) (*viewTree, error) {
 	vt := &viewTree{handlers: map[string]*bound{}}
@@ -49,7 +97,7 @@ func compile(v View) (*viewTree, error) {
 		if el == nil {
 			continue
 		}
-		t, err := vt.build(regionNames[i], el.Node())
+		t, err := vt.element(regionNames[i], el, el.Node(), false)
 		if err != nil {
 			return nil, err
 		}
@@ -59,7 +107,7 @@ func compile(v View) (*viewTree, error) {
 }
 
 // build compiles node n under id.
-func (vt *viewTree) build(id string, n Node) (*tree, error) {
+func (vt *viewTree) build(id string, n *Node) (*tree, error) {
 	props := normalizeProps(n.Props)
 	if !n.Handlers.empty() {
 		props = n.Handlers.bind(props)
@@ -115,7 +163,7 @@ func (vt *viewTree) build(id string, n Node) (*tree, error) {
 				return nil, &DuplicateKeyError{Parent: id, Key: key}
 			}
 			seen[cid] = struct{}{}
-			ct, err := vt.build(cid, child)
+			ct, err := vt.element(cid, el, child, slot)
 			if err != nil {
 				return nil, err
 			}
@@ -236,6 +284,9 @@ func diffViews(old, next *viewTree, sf string) []Op {
 
 // diffTree appends the ops turning old into next, which share id and kind.
 func diffTree(old, next *tree, ops []Op) []Op {
+	if old == next {
+		return ops
+	}
 	text := IsTextKind(next.kind)
 	set := map[string]any{}
 	for k, v := range next.props {
@@ -280,6 +331,16 @@ func diffTree(old, next *tree, ops []Op) []Op {
 // deletions first, then from the last child back each new, re-kinded or
 // out-of-order child is placed before its next sibling, kept ones diffed.
 func diffChildren(old, next *tree, ops []Op) []Op {
+	// A list of memoized rows can still have a changing tail. If nothing
+	// moved or changed kind, skip the index maps and move planning.
+	if slices.EqualFunc(old.children, next.children, func(a, b *tree) bool {
+		return a == b || a.id == b.id && a.kind == b.kind
+	}) {
+		for i := len(next.children) - 1; i >= 0; i-- {
+			ops = diffTree(old.children[i], next.children[i], ops)
+		}
+		return ops
+	}
 	type at struct {
 		index int
 		node  *tree

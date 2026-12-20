@@ -255,28 +255,34 @@ fn date_text(value: &Value) -> String {
 }
 
 /// The numbers of chart series entries (bare or `{value}`), gaps dropped.
-fn chart_values(entries: &[Value]) -> Vec<f64> {
+fn chart_values(entries: &[Value], log: bool) -> Vec<f64> {
 	entries
 		.iter()
 		.filter_map(|e| e.get("value").unwrap_or(e).as_f64())
+		.filter(|v| !log || *v > 0.0)
+		.map(|v| if log { v.log10() } else { v })
 		.collect()
 }
 
-/// A chart's lines: its `summary`, else a `line`/`area` chart as a
-/// sparkline per series and a `donut` as its segments.
+/// A chart's lines: its `summary`, else a sparkline per bar, line or area
+/// series, a donut's segments or a scatter's points.
 fn chart<M>(node: &Node<M>) -> Vec<String> {
 	if let Some(summary) = text(node, "summary") {
 		return vec![summary];
 	}
 	let series = list(node, "series");
 	match string(node, "kind") {
-		Some("line" | "area") => {
+		Some(kind @ ("line" | "area" | "bars")) => {
+			let log = node.props().get("yLog").and_then(Value::as_bool) == Some(true);
 			let several: Vec<&Value> = series
 				.iter()
 				.filter(|s| s.get("values").is_some_and(Value::is_array))
 				.collect();
 			if several.is_empty() {
-				return vec![sparkline(&chart_values(series), None, None)];
+				if kind == "bars" && !log {
+					return Vec::new();
+				}
+				return vec![sparkline(&chart_values(series, log), None, None)];
 			}
 			several
 				.into_iter()
@@ -285,7 +291,7 @@ fn chart<M>(node: &Node<M>) -> Vec<String> {
 						.get("values")
 						.and_then(Value::as_array)
 						.map_or_default(Vec::as_slice);
-					let spark = sparkline(&chart_values(values), None, None);
+					let spark = sparkline(&chart_values(values, log), None, None);
 					match s.get("label").map(value_text) {
 						Some(label) if !label.is_empty() => format!("{label} {spark}"),
 						_ => spark,
@@ -1809,6 +1815,13 @@ mod tests {
 				ui::Series::new(vec![Some(0.0), None, Some(1.0)]).label("p50"),
 				ui::Series::new(vec![Some(1.0), Some(0.0)]),
 			]),
+			ui::chart(ui::ChartKind::Bars)
+				.stacked(true)
+				.y_log(true)
+				.multi_series(vec![
+					ui::Series::new(vec![Some(1.0), Some(0.0), Some(10.0), Some(100.0)]).label("api"),
+					ui::Series::new(vec![Some(8.0), Some(-1.0), Some(2.0)]).label("web"),
+				]),
 			ui::chart(ui::ChartKind::Donut).unit("ms").series(vec![
 				ui::Point { value: 120.0, label: Some("api".into()), ..ui::Point::default() },
 				ui::Point { value: 30.0, ..ui::Point::default() },
@@ -1841,8 +1854,8 @@ mod tests {
 		]);
 		assert_eq!(
 			plain(view, 80),
-			"▁█\np50 ▁█\n█▁\napi 120 ms  30 ms\n64%\np50 182 ms\nOpus $1.5 70%\n$0.2 41%\nRust \
-			 ships[2] yearly[1][2]\n"
+			"▁█\np50 ▁█\n█▁\napi ▁▅█\nweb █▁\napi 120 ms  30 ms\n64%\np50 182 ms\nOpus $1.5 \
+			 70%\n$0.2 41%\nRust ships[2] yearly[1][2]\n"
 		);
 	}
 

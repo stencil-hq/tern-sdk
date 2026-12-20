@@ -37,6 +37,14 @@ test('table example renders an entry named head without colliding with its heade
    }
 });
 
+test('chat edits on kitty key presses and repeats, not releases', () => {
+   const draft = { text: 'abc', cursor: 3 };
+   const keys = new KeyDecoder();
+   const input = '\x1b[D\x1b[1;1:2D\x1b[1;1:3D\x1b[3~\x1b[3;1:3~x\x1b[120;1:3u';
+   for (const key of keys.feed(new TextEncoder().encode(input))) editDraft(draft, key);
+   expect(draft).toEqual({ text: 'axc', cursor: 2 });
+});
+
 test('chat edits pasted emoji at code point boundaries with UTF-16 cursors', () => {
    const draft = { text: '', cursor: 0 };
    const keys = new KeyDecoder();
